@@ -1,0 +1,22 @@
+The plugin stacks three layers: the 136-token alias palette, the per-scene
+geometry layer, and a deep component skin that restyles the parts themselves —
+sidebar rows, the chat bubble, tool rows, code blocks, the composer, menus and
+dialogs — with the game's window frames, plates and highlights.
+
+Eleven scene presets (six wallpaper scenes and five classic towns) each bring a
+picture from the local collection. A chosen map or wallpaper can cover the
+whole window behind translucent glass panels that blur it, under a vignette and
+gradient scrim, with sliders for wallpaper blur, scrim strength, panel opacity
+and brightness; a custom picture also sets the accent, highlight, bubble and
+scrollbar colors.
+
+HP and EXP bars under the composer: HP is the context left, and clicking it
+opens the same breakdown the client's own context meter shows; EXP is the turn
+count, its bar fills with the steps of the turn in progress, and clicking it
+opens the session ledger — turns and steps, tokens spent, cache share and
+decode speed. The client's stat chips and context ring hide while the bars are
+on. The hero and up to two monsters stand on the composer's edge
+and react to the session. The collection gallery adds search, slot assignment
+and a sprite inspector.
+
+![The settings page with its scene presets](preview.png)

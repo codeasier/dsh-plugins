@@ -1,0 +1,94 @@
+{
+  "name": "@codeasier/dsh-plugin-maple-story-theme",
+  "version": "0.1.0",
+  "description": "A Maple Story theme for the DSH Web client: eleven scene presets, a window-wide backdrop behind glass panels, colors that follow the picture, status bars and companions on the composer.",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "dsh",
+    "cordis",
+    "maple-story",
+    "theme",
+    "skin",
+    "web-ui"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json",
+    "./client": "./client.js"
+  },
+  "files": [
+    "dist",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "README.zh.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codeasier/dsh-plugins.git",
+    "directory": "packages/dsh-plugin-maple-story-theme"
+  },
+  "homepage": "https://github.com/codeasier/dsh-plugins/tree/main/packages/dsh-plugin-maple-story-theme#readme",
+  "bugs": {
+    "url": "https://github.com/codeasier/dsh-plugins/issues"
+  },
+  "engines": {
+    "node": ">=22.18.0",
+    "dsh": ">=0.2.2-rc.5 <0.3.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-theme",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --config vitest.config.ts",
+    "test:watch": "vitest --config vitest.config.ts",
+    "pack:check": "node ../../scripts/check-pack.mjs ."
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4.0.5 <5"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.0.5",
+    "@types/react": "^18.2.0",
+    "react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "^3.18.5"
+  }
+}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="Maple Story Theme">
+  <g transform="translate(3.2 2.8) scale(0.62)">
+    <path d="M5 25C5 13.5 13.5 6 24 6s19 7.5 19 19c0 2.6-4 4-19 4S5 27.6 5 25Z" fill="#E2792C" stroke="#8A4A1C" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M11.5 17.2C13.4 12.6 17.4 9.4 22.4 8.5" fill="none" stroke="#F4A260" stroke-width="3.2" stroke-linecap="round"/>
+    <ellipse cx="15.6" cy="17.4" rx="4.2" ry="3.3" fill="#FBEBC9" transform="rotate(-18 15.6 17.4)"/>
+    <ellipse cx="26.2" cy="12.4" rx="3.5" ry="2.7" fill="#FBEBC9" transform="rotate(9 26.2 12.4)"/>
+    <ellipse cx="34.2" cy="19.6" rx="3.1" ry="2.5" fill="#FBEBC9" transform="rotate(22 34.2 19.6)"/>
+    <path d="M18.6 27.6v8.9c0 3.4 2.4 5.7 5.4 5.7s5.4-2.3 5.4-5.7v-8.9Z" fill="#FBF0D6" stroke="#8A4A1C" stroke-width="2.6" stroke-linejoin="round"/>
+    <ellipse cx="21.6" cy="34.2" rx="1.5" ry="1.9" fill="#3B2A18"/>
+    <ellipse cx="26.4" cy="34.2" rx="1.5" ry="1.9" fill="#3B2A18"/>
+  </g>
+</svg>

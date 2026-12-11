@@ -1,0 +1,45 @@
+# @codeasier/dsh-plugin-maple-story-theme
+
+Changes to this package are documented here by Changesets. See the repository
+[CHANGELOG conventions](../../CONTRIBUTING.md#changesets).
+
+## 0.1.0
+
+- Ship eleven scene presets — six wallpaper scenes and five classic towns — each
+  pairing a picture from the local collection with its own light/dark palette
+  (136 alias tokens) and its own component geometry: corner treatment, radius
+  scale, scrollbar gauge and shadow depth, so one click restyles the whole
+  client while light/dark still follows Settings → Appearance.
+- Paint a chosen map or wallpaper over the whole window behind translucent glass
+  panels, with live sliders for wallpaper blur, scrim strength, panel opacity and
+  brightness, plus mouse parallax, a slow breathing zoom and scene particles. A
+  custom picture drives the accent, highlight, bubble and scrollbar colors with
+  contrast clamps, and the panel opacity is raised only as far as text contrast
+  over the picture requires.
+- Restyle the interface parts themselves: plate-and-frame window chrome, pixel
+  nine-slice frames on dialogs and cards, pressed send/switch/tab states, a chat
+  bubble with a tail, code blocks, menus, the command palette and a readable
+  composer, all in light and dark mode.
+- Stand a chosen hero and up to two chosen monsters on the composer: they breathe
+  while idle, hop with a `...` bubble while waiting, wiggle with a `!` while
+  tokens stream, cheer when a run ends, and answer clicks with a hit animation
+  and a damage number, MISS or LOVE. The same hero can appear beside the
+  messages you send.
+- Put HP and EXP bars in the composer dock. HP is the context left, and clicking
+  it opens a card with the same figures as the client's context meter (used and
+  window tokens, and the system prompt / tool definitions / messages split). EXP
+  is the turn count: the level is how many turns the session has run, and the bar
+  fills with the steps of the turn in progress; clicking it opens the session
+  ledger — turns and steps, this turn's steps, tokens spent, cache-hit share and
+  decode speed. The client's own stat chips and context ring hide while the bars
+  are on.
+- Browse `~/MapleStory_Collection` from the settings page: monsters, bosses,
+  heroes, maps and wallpapers with search, wrapped names, hero and pet slot
+  assignment, a sprite inspector (pixel size, bytes, frame count) and a live
+  preview. Animated sprites stay animated, and a built-in cast covers machines
+  without the collection.
+- Serve the collection from the host half: a manifest with dimensions, byte size
+  and frame count per item, image routes with downscaling, and an asset cache.
+- Keep every preference — scene, backdrop reach, sliders, frames, bars,
+  companions, avatar — in the browser's local storage, with one-click restore to
+  the defaults and no residue when the plugin is disabled.
