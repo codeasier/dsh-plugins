@@ -429,6 +429,16 @@ beforeAll(async () => {
     'thumbs/wallpapers_desktop/green-trees-maplestory-abc123.webp',
     webpLossy(1280, 720),
   )
+  for (const file of [
+    'MapleStory-2-example',
+    '冒险岛2',
+    'dbac42187c',
+    'maplestory-on-white-5oeezbrnpqfsv8s8',
+    'maplestory-poster-logo-qx429js6ue8xvkwr',
+  ]) {
+    await fixture(`thumbs/wallpapers_desktop/${file}.jpg`, jpeg(640, 360))
+    await fixture(`wallpapers/desktop/${file}.jpg`, jpeg(1920, 1080))
+  }
   await fixture('wallpapers/desktop/0077e373c8.jpg', jpeg(3840, 2160))
   await fixture('wallpapers/desktop/green-trees-maplestory-abc123.webp', webpExtended(2560, 1440))
   await fixture('README.md', 'outside the allowed folders')
@@ -686,6 +696,22 @@ describe('asset resolution', () => {
   it('resolves monster and boss sprites', async () => {
     expect(await resolveAsset(lab, 'sprites/monsters/x.gif')).toContain(lab)
     expect(await resolveAsset(lab, 'sprites/bosses/x.gif')).toContain(lab)
+  })
+
+  it('excludes sequel art from the gallery and direct requests', async () => {
+    const items = await itemsById(root)
+    for (const file of [
+      'MapleStory-2-example',
+      '冒险岛2',
+      'dbac42187c',
+      'maplestory-on-white-5oeezbrnpqfsv8s8',
+      'maplestory-poster-logo-qx429js6ue8xvkwr',
+    ]) {
+      const thumb = `thumbs/wallpapers_desktop/${file}.jpg`
+      expect(items.has(thumb)).toBe(false)
+      expect(await resolveAsset(root, thumb)).toBeUndefined()
+      expect(await resolveAsset(root, `wallpapers/desktop/${file}.jpg`)).toBeUndefined()
+    }
   })
 
   it('resolves wallpaper thumbnails and full-size wallpapers', async () => {

@@ -1,8 +1,6 @@
-import { readFileSync } from 'node:fs'
-
 import * as React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 /** Minimal `Storage` stand-in; `writeState` only needs getItem/setItem. */
 interface StorageLike {
@@ -16,6 +14,9 @@ interface Preference {
   pixel: boolean
   skin: boolean
   mascot: string
+  assistantAsset: string | null
+  petAsset: string | null
+  assistant: boolean
   mascotAsset: string | null
   sceneryAsset: string | null
   wallpaperLinked: boolean
@@ -150,6 +151,12 @@ interface ClientInternals {
     mode: 'light' | 'dark',
   ): Record<string, string>
   withStats(scene: Scene, stats: BackdropStats | null): Scene
+  feedbackStep(
+    previous: unknown,
+    sessionId: string,
+    turns: number | null,
+    hp: number | null,
+  ): { event: string | null }
   particleTile(kind: string, seed?: number): string | null
   frameArtUrl(material: string): string
   FRAME_ART: Record<string, Record<string, string>>
@@ -397,12 +404,14 @@ const stubs = {
 
 Object.assign(globalThis, stubs)
 
-const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8')
+const entry = '../client.js'
 const register = (module: { id: string; factory: (require: unknown) => ClientInstance }): void => {
   descriptor.id = module.id
   descriptor.factory = module.factory
 }
-new Function('window', source)({ __ModuleLoader__: { load: register } })
+vi.stubGlobal('window', { __ModuleLoader__: { load: register } })
+await import(entry)
+vi.unstubAllGlobals()
 
 const instance = descriptor.factory((id: string) => {
   if (id === 'react') return React
@@ -414,18 +423,9 @@ const SCENE_WALLPAPER = internals.SCENE_BY_ID.henesys?.wallpaper ?? ''
 const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACw='
 internals.seedAsset(SCENE_WALLPAPER, PIXEL)
 
-/** A second evaluation of the client, with its own store and caches. */
+/** A second invocation of the lazy factory, with its own store and caches. */
 function freshInstance(): ClientInstance {
-  const captured: { factory?: (require: unknown) => ClientInstance } = {}
-  new Function('window', source)({
-    __ModuleLoader__: {
-      load: (module: { factory: (require: unknown) => ClientInstance }): void => {
-        captured.factory = module.factory
-      },
-    },
-  })
-  if (captured.factory === undefined) throw new Error('the client did not register a factory')
-  return captured.factory((id: string) => {
+  return descriptor.factory((id: string) => {
     if (id === 'react') return React
     throw new Error(`unexpected module request: ${id}`)
   })
@@ -646,7 +646,71 @@ describe('color math', () => {
   })
 })
 
+describe('session feedback', () => {
+  it('does not replay upgrades on mount, rewind or session changes', () => {
+    const step = internals.feedbackStep
+    const first = step(null, 'a', 9, 70)
+    expect(first.event).toBeNull()
+    expect(step(first, 'a', 10, 70).event).toBe('level')
+    expect(step(first, 'b', 10, 70).event).toBeNull()
+    expect(step(first, 'a', 8, 70).event).toBeNull()
+  })
+  it('prioritizes low HP and rearms only after recovery', () => {
+    const step = internals.feedbackStep
+    const low = step(step(null, 'a', 1, 50), 'a', 2, 20)
+    expect(low.event).toBe('low')
+    expect(step(step(low, 'a', 2, 21), 'a', 2, 19).event).toBeNull()
+    expect(step(step(low, 'a', 2, 26), 'a', 2, 20).event).toBe('low')
+    expect(step(null, 'a', 2, 12).event).toBeNull()
+  })
+})
+
 describe('scene presets', () => {
+  it('gives each scene its own window, inlay and emblem in both modes', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const skins = internals.ALL_SCENES.map((scene) => internals.skinVariables(scene, mode))
+      for (const key of [
+        '--m-frame-art',
+        '--m-plate-fill',
+        '--m-ornament',
+        '--m-facets',
+        '--m-inlay',
+        '--m-corner',
+      ]) {
+        expect(new Set(skins.map((skin) => skin[key])).size, key).toBe(skins.length)
+      }
+    }
+  })
+
+  it('relinks retired wallpapers without resetting the rest of the scene', () => {
+    for (const file of [
+      'maplestory-2-8vw1n06suvorhiyx',
+      'dbac42187c',
+      'maplestory-on-white-5oeezbrnpqfsv8s8',
+      'maplestory-poster-logo-qx429js6ue8xvkwr',
+    ]) {
+      const state = internals.readState({
+        getItem: () =>
+          JSON.stringify({
+            theme: 'elnath',
+            sceneryAsset: `wallpapers/desktop/${file}.jpg`,
+            wallpaperLinked: false,
+            blur: 2,
+            glass: 0.49,
+          }),
+        setItem: () => {},
+      })
+      expect(state).toMatchObject({
+        theme: 'elnath',
+        sceneryAsset: internals.SCENE_BY_ID.elnath?.wallpaper,
+        wallpaperLinked: true,
+        blur: 2,
+        glass: 0.49,
+      })
+    }
+    expect(internals.SCENE_BY_ID.henesys?.wallpaper).toBe('wallpapers/desktop/694124f2f5.jpg')
+  })
+
   it('ships six wallpaper scenes and five classic towns', () => {
     expect(internals.THEME_IDS).toHaveLength(11)
     expect(internals.SCENES).toHaveLength(6)
@@ -915,6 +979,20 @@ describe('backdrop intelligence', () => {
 })
 
 describe('backdrop sheet', () => {
+  it('scopes both depths to the root and varies weather across all eleven scenes', () => {
+    const sheets = internals.ALL_SCENES.map((scene) =>
+      internals.backdropCss(defaultPreference(), scene, null, null, PIXEL),
+    )
+    for (const css of sheets) {
+      expect(css).toContain(':root { --m-particles:url(')
+      expect(css).toContain('--m-sky:')
+      expect(css).toContain('maple-drift-near')
+      expect(css).not.toContain('undefined')
+    }
+    expect(new Set(sheets.map((css) => css.split('--m-sky:')[1]?.split(';')[0])).size).toBe(11)
+    expect(sheets.some((css) => css.includes('translate3d(0px,-320px,0)'))).toBe(true)
+  })
+
   it('paints the wallpaper layer, scrim and glass variables', () => {
     const css = internals.backdropCss(
       defaultPreference(),
@@ -965,6 +1043,8 @@ describe('backdrop sheet', () => {
     expect(lite).toContain('--m-blur: 0px')
     expect(lite).not.toContain('maple-breathe')
     expect(lite).not.toContain('maple-drift')
+    expect(lite).not.toContain('--m-sky:')
+    expect(quiet).not.toContain('--m-particles:')
     const busy = internals.backdropCss(base, scene, null, { ...STATS, spread: 0.3 }, null)
     expect(busy).toMatch(/--m-floor: 0\.[5-9]\d?;/)
     expect(busy).toContain('--m-flow-alpha: max(var(--m-glass), var(--m-floor))')
@@ -1538,6 +1618,27 @@ describe('companions', () => {
     ).toBe('')
   })
 
+  it('keeps the sidebar leaf and pet independent of the user portrait', () => {
+    const { ctx, registrations } = createContext()
+    instance.apply(ctx)
+    const render = (name: string) =>
+      renderToStaticMarkup(
+        React.createElement(
+          registrations.find((entry) => entry.name === name)?.component as React.ComponentType<
+            Record<string, unknown>
+          >,
+          { size: 28 },
+        ),
+      )
+    internals.seedAsset('heroes/me.gif', PIXEL)
+    internals
+      .getStore()
+      .set({ mascotAsset: 'heroes/me.gif', assistantAsset: 'heroes/guide.gif', petAsset: null })
+    expect(render('conversation.chat.user.before')).toContain(PIXEL)
+    expect(render('sidebar.brand.mark')).toContain('🍁')
+    expect(render('conversation.input.overlay')).not.toContain(PIXEL)
+  })
+
   it('stands the hero and the chosen monsters on the composer', () => {
     const slime = 'sprites/monsters/100006_slime.gif'
     internals.seedAsset(slime, PIXEL)
@@ -1584,7 +1685,8 @@ describe('render', () => {
     expect(settings).toContain('settings.sceneGroup.town')
     expect(settings).toContain('settings.backdrop')
     expect(settings).toContain('settings.layers')
-    expect(settings).toContain('settings.collection')
+    expect(settings).toContain('settings.wardrobe.gallery')
+    expect(settings).not.toContain('settings.collection')
     expect(settings).toContain('role="radiogroup"')
 
     for (const [name, props] of [
@@ -1616,6 +1718,10 @@ describe('render', () => {
     for (const key of ['settings.blur', 'settings.scrim', 'settings.glass', 'settings.bright']) {
       expect(markup).toContain(key)
     }
+    expect(markup.match(/data-maple-page="/g)).toHaveLength(6)
+    expect(markup).toContain('data-maple-page="outfits"')
+    expect(markup.match(/data-maple-choice="/g)).toHaveLength(11)
+    expect(markup).toContain('data-maple-preview=')
     expect(markup.match(/type="range"/g)).toHaveLength(4)
     expect(markup).not.toContain('settings.backdropOffHint')
 
@@ -1637,6 +1743,27 @@ describe('render', () => {
     expect(plain).not.toContain('border-image')
     expect(plain).toContain('Title')
     expect(plain).toContain('Body')
+  })
+
+  it('shows a localized town sign only on the decorated blank home and preserves the draft slot', () => {
+    const { ctx, registrations } = createContext()
+    instance.apply(ctx)
+    const frame = registrations.find((entry) => entry.name === 'conversation.hero.frame')
+      ?.component as React.ComponentType<Record<string, unknown>>
+    const render = (hero: boolean) =>
+      renderToStaticMarkup(
+        React.createElement(frame, { hero, t: (key: string) => key }, 'composer-draft'),
+      )
+    internals.getStore().set({ theme: 'elnath', backdrop: 'frame', skin: true, artwork: true })
+    const home = render(true)
+    expect(home).toContain('data-maple-departure="elnath"')
+    expect(home).toContain('settings.theme.elnath')
+    expect(home).toContain('departure.next')
+    expect(home.match(/composer-draft/g)).toHaveLength(1)
+    expect(render(false)).not.toContain('data-maple-departure')
+    internals.getStore().set({ artwork: false })
+    expect(render(true)).not.toContain('data-maple-departure')
+    expect(render(true)).toContain('composer-draft')
   })
 
   it('paints the hero-only backdrop only on a blank session', () => {
@@ -1708,8 +1835,12 @@ describe('render', () => {
     expect(monsters).toContain('settings.collection.monsters')
     expect(monsters).toContain('settings.collection.bosses')
     expect(monsters).toContain('Slime')
+    expect(monsters).toContain('settings.wardrobe.favorites')
+    expect(monsters).toContain('settings.wardrobe.recent')
     expect(monsters).toContain('type="search"')
     expect(monsters).toContain('settings.slot.m1')
+    expect(monsters).toContain('settings.slot.assistant')
+    expect(monsters).toContain('settings.slot.pet')
     expect(monsters).toContain('settings.inspectorHint')
     expect(monsters).not.toContain('settings.collection.stills')
 
@@ -1894,9 +2025,30 @@ describe('component skin', () => {
     expect(css).toContain('backdrop-filter: blur(var(--m-blur))')
     expect(css).toContain('[data-slot="sidebar"][data-slot="sidebar"][data-slot="sidebar"]')
     expect(css).toContain('[data-conversation-scroll][data-conversation-scroll]')
-    expect(css).toContain('border-image: var(--m-frame-art) 6 / 12px / 0 round')
-    expect(css).toContain('image-rendering: pixelated')
+    expect(css).toContain('background:var(--m-inlay),var(--m-cap),var(--m-plate-fill)')
+    expect(css).toContain('background:var(--m-corner),linear-gradient(165deg')
+    expect(css).toContain('background:var(--m-inlay),var(--m-corner),var(--m-reflection)')
+    expect(css).toContain('background:var(--m-inlay),var(--m-cap),var(--m-paper)')
+    expect(css).toContain(
+      ':focus-visible:not(:disabled):not([aria-disabled="true"]):not([data-disabled])',
+    )
+    expect(css).toContain(':has([data-maple-pets])')
+    expect(css).not.toContain('border-image: var(--m-frame-art)')
+    expect(css).toContain('var(--m-reading-light),var(--m-glass-flow)')
+    expect(css).toContain('var(--m-side-light),var(--m-glass-sidebar)')
+    expect(css).toContain(':not(:hover):not(:focus-within):not(:has([aria-expanded="true"]))')
+    expect(css).toContain('var(--m-sill),var(--m-halo)')
+    expect(css).toContain('var(--m-code)')
+    expect(css).toContain('@container maple-seat scroll-state(stuck: bottom)')
+    expect(css).toContain('inset:-24px 0 0;pointer-events:none;z-index:-1')
+    expect(internals.composeSkin(internals.SCENE_FALLBACK, classOfEvery, [], {})).not.toContain(
+      'maple-seat',
+    )
     expect(css).toContain('padding-bottom: 124px')
+    expect(css).toContain('@container maple-stack (min-width: 460px)')
+    expect(css).toContain('[data-testid="todo-panel"]:only-child button[aria-expanded="false"]')
+    expect(css).toContain(':not(:has([data-maple-pets] [data-kind="monster"]))')
+    expect(css).toContain('margin-top:6px')
     const lite = internals.composeSkin(internals.SCENE_FALLBACK, classOfEvery, [], {
       backdrop: true,
       blur: false,
@@ -1914,7 +2066,12 @@ describe('component skin', () => {
     const plain = internals.backdropRules(false).map(([, declarations]) => declarations)
     expect(blurred.filter((entry) => entry.includes('backdrop-filter')).length).toBeGreaterThan(3)
     expect(plain.some((entry) => entry.includes('backdrop-filter'))).toBe(false)
-    expect(plain).toHaveLength(blurred.length - 1)
+    expect(plain).toHaveLength(blurred.length)
+    expect(
+      internals
+        .backdropRules(true)
+        .filter(([selector]) => selector.includes('[data-slot="sidebar"]')),
+    ).toHaveLength(1)
   })
 
   it('emits only the variables for a page that has none of them', () => {
@@ -1934,7 +2091,10 @@ describe('component skin', () => {
     expect(dropped).toHaveLength(named.length)
     expect(css).not.toMatch(/\{[a-z]+\./)
     // One comment, the two variable blocks, and one line per hook-only rule.
-    expect(css.split('\n').length).toBe(3 + attributeOnly)
+    expect(css).toContain('@starting-style')
+    expect(css.split('\n@media (prefers-reduced-motion:')[0]?.split('\n').length).toBe(
+      3 + attributeOnly,
+    )
   })
 
   it('gives every scene its own frame, plate and ornament in both modes', () => {

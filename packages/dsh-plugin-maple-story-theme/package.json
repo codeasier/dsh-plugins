@@ -25,11 +25,10 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
     "./package.json": "./package.json",
-    "./client": "./client.js"
+    "./client": "./dist/client.iife.js"
   },
   "files": [
     "dist",
-    "client.js",
     "cordis.patch.yml",
     "locale/*.json",
     "docs",

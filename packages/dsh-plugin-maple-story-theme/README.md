@@ -5,10 +5,10 @@ A Maple Story-inspired theme for the [DeepSeek Harness](https://github.com/deeps
 scenes and five classic towns — each pairing a picture from the local
 collection with its own light/dark palette and its own component geometry. A
 chosen map or wallpaper can cover the whole window behind translucent glass
-panels, the hero and up to two monsters keep company on the composer, and the
+panels, a pet and up to two monsters keep company on the composer, and the
 HP and EXP bars carry the session's state — context left on one, the turn count
 on the other, each opening a maple card with its figures. A chosen hero or monster
-appears in the sidebar and on the blank new-session screen; the built-in cast
+appears beside your messages and on the blank new-session screen; the built-in cast
 covers machines without the collection.
 
 This is a community plugin for
@@ -60,7 +60,7 @@ Appearance control keeps showing the real preference.
   heroes (swordsman, magician, bowman, rogue, pirate) and five critters
   (mushroom, slime, snail, piglet, stump), all drawn as flat SVG for this
   plugin. Pick one under **Built-in cast** on the settings page; it becomes the
-  sidebar logo and the blank-session mark, and **Surprise me** shuffles the
+  user portrait and the blank-session mark, and **Surprise me** shuffles the
   roster. The cast stands in whenever the collection is missing or no
   collection sprite is chosen.
 - **Eleven scene presets.** Each card on the settings page is a complete scene: a
@@ -97,11 +97,9 @@ Appearance control keeps showing the real preference.
   **Performance mode** turns off the live blur, parallax and particles while
   panels stay translucent. All animation is CSS transforms on fixed layers;
   nothing is appended to `document.body`.
-- **Classic window look.** Dialogs, approval/question/plan cards and the
-  settings cards get a pixel-art nine-slice window frame whose material follows
-  the scene (wood, moss, gold, neon, ice, lacquer, toy); the settings cards
-  take a nameplate title. The send button, switches and tabs sink 1 px when
-  pressed and take a warm gold outline on hover. Sprites are shown at
+- **Classic window look.** Each scene has its own corner artwork, surface highlights
+  and shadows. The composer uses a focus halo, file icons sit in type-colored slots,
+  and text and tool activity stay unframed. Sprites are shown at
   whole-pixel scale with `image-rendering: pixelated`.
 - **Status bars.** Two bars in the composer's own dock, and the row they use
   is otherwise ours: the client's stat chips and its context ring hide while the
@@ -115,18 +113,20 @@ Appearance control keeps showing the real preference.
     moving without a fixed step budget). Clicking it opens the session ledger:
     turns and steps, this turn's steps, tokens spent, the cache-hit share and
     decode speed.
-- **Companions.** The chosen hero stands on the composer's top edge; up to two
+- **Companions.** The main pet stands on the composer's top edge; up to two
   chosen monsters patrol that edge and turn at its ends. They breathe when
   idle; while the session runs they hop with a `...` bubble while waiting and
   wiggle with a `!` while tokens stream; they cheer once when a run ends.
   Clicking one plays a hit animation and floats a damage number, MISS or LOVE.
-  **Hero beside your messages** puts the hero sprite next to each message you
+  **My portrait** puts the hero sprite next to each message you
   send, through the client's own `conversation.chat.user.before` seat.
 - **Local collection gallery.** When `~/MapleStory_Collection` exists, **Local
   collection** on the settings page lists its monsters (15 animated GIFs),
-  bosses (31 animated GIFs), heroes (26), maps (23) and wallpapers (52) in
-  tabs. A search box filters by name; names wrap to two lines instead of being
-  cut off. The sprite tabs assign the clicked sprite to the hero, pet 1 or pet
+  bosses (31 animated GIFs), heroes (26), maps (23) and wallpapers in tabs.
+  Each preset previews its own frame, emblem and palette. Known MapleStory 2 assets
+  are excluded without deleting local files. Retired backgrounds revert to the
+  current scene’s wallpaper. A search box filters by name; names wrap to two lines instead of being
+  cut off. The sprite tabs assign the clicked sprite to you, the assistant, the main pet, pet 1 or pet
   2. Pointing at a sprite shows it in an inspector at pixel scale with its
   pixel size, file size and frame count. The Maps and Wallpapers tabs show a
   miniature sidebar + chat + composer over the chosen picture with the same four
@@ -135,6 +135,10 @@ Appearance control keeps showing the real preference.
   URL on demand. Nothing is copied into the package or the repository, and the
   UI falls back to the built-in cast when the collection is absent or a chosen
   file fails to load.
+- **Outfits.** Star items or filter each gallery tab by recent picks. Save up to 24 named
+  looks locally and undo the last shuffle or outfit switch while settings stay open.
+  Copy a saved outfit as JSON and paste it to import under an unused name. Import
+  never equips automatically. Images, favorites and history are not included.
 - **Eleven coordinated palettes.** **Henesys sundial** (parchment, terracotta
   and fountain teal), **Ellinia ember night** (indigo night and firelight
   amber), **Black Heaven gold** (ink black, leaf gold and moonlight steel),
@@ -177,19 +181,14 @@ Appearance control keeps showing the real preference.
   module by its member names, and drops the rules whose classes a build does
   not have, so a client upgrade loses one rule at a time instead of the whole
   sheet.
-- **Settings page.** **Settings → Maple Story Theme** (the mushroom entry in the
-  settings navigation) contains the eleven scene cards with picture thumbnails,
-  palette chips and style tags, the backdrop controls, the layer switches, the
-  local-collection gallery, the built-in cast picker, a live component preview
-  of both modes, and **Restore defaults**. The page is registered through
-  `settings.section`, so it appears beside the shipped settings pages. Its own
-  header shows the selected character beside a maple leaf.
-- **Character artwork.** The sidebar logo becomes the selected character (a
-  collection sprite when one is chosen, otherwise the built-in SVG), and a
-  blank new session shows that character with a maple-leaf accent beside its
-  headline. The settings navigation keeps a mushroom icon as the plugin's own
-  mark. Turning the artwork switch off removes both marks and restores the
-  shell's own logo and hero mark; the settings page keeps its own header.
+- **Wardrobe.** Open **Settings → Maple Story Theme** for scenes, companions,
+  interface, backdrop and gallery. Hover or focus a scene to try it, then click
+  to save it. The light/dark preview does not change the host appearance.
+  Each section has a reset button alongside the global restore option.
+- **Character artwork.** The sidebar uses 🍁. Choose separate portraits for your
+  messages and assistant responses in the gallery. Drag any pet to a position in
+  the window; double-click it to return it to the composer or reset all pets
+  from Party. Positions are stored locally, independently of outfits.
 - **Persistence.** Every switch, the scene, the chosen built-in character, the
   hero and pet sprites, the backdrop, the four backdrop values and whether the
   backdrop is the scene's own picture are stored in `localStorage` under
@@ -259,9 +258,9 @@ pnpm --filter @codeasier/dsh-plugin-maple-story-theme test
 pnpm --filter @codeasier/dsh-plugin-maple-story-theme typecheck
 ```
 
-The browser half is hand-written loader code in `client.js`; read
+`pnpm build` bundles `client.js` and the modules in `src/client/` into the single loader script `dist/client.iife.js`. Read
 [Client UI](https://github.com/codeasier/dsh-plugins/blob/main/docs/client-ui.md)
-before changing it. `src/client.test.ts` loads that artifact through a fake
+before changing it. `src/client.test.ts` loads the source entry through a fake
 `window.__ModuleLoader__`, and `src/index.test.ts` drives the Host routes
 against a temporary collection, so palette completeness, slot registration and
 the manifest are covered without a browser.

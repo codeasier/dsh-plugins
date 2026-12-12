@@ -1,3 +1,46 @@
+import { atmosphereCss } from './src/client/atmosphere.js'
+import {
+  backdropRules,
+  compactTaskCss,
+  FRAME_RULES,
+  PET_RULES,
+  PRESS_RULES,
+  SKIN_RULES,
+  tripleAttributes,
+} from './src/client/components.js'
+import { DEPARTURE_CSS } from './src/client/departure.js'
+import { FEEDBACK_CSS, feedbackStep, LOOT_CSS } from './src/client/feedback.js'
+import { HUD_CSS } from './src/client/gauges.js'
+import { surfaceTokens } from './src/client/geometry.js'
+import { assistantCss, dragHandlers, POSITION_KEY, readPositions } from './src/client/identity.js'
+import {
+  FRAME_ART,
+  FRAME_MATERIALS,
+  frameArtUrl,
+  INLAYS,
+  ORNAMENTS,
+  SKINS,
+} from './src/client/materials.js'
+import { boundedMap, keyedListeners, trimAssets } from './src/client/resources.js'
+import {
+  ALL_SCENES,
+  SCENE_BY_ID,
+  SCENE_FALLBACK,
+  SCENES,
+  TOWN_SCENES,
+} from './src/client/scenes.js'
+import {
+  FORMAT,
+  galleryItems,
+  LIBRARY_KEY,
+  LIMIT,
+  loadLibrary,
+  parseOutfit,
+  remember,
+  shuffleLook,
+  undoLook,
+} from './src/client/wardrobe.js'
+
 /**
  * Maple Story Theme — browser half.
  *
@@ -201,858 +244,10 @@ window.__ModuleLoader__.load({
      * `success`/`warn`/`error`/`done` are status inks. Everything else in the
      * palette is derived in `composeTokens`.
      */
-    const SCENES = Object.freeze([
-      Object.freeze({
-        id: 'henesys',
-        wallpaper: 'wallpapers/desktop/maplestory-2-8vw1n06suvorhiyx.jpg',
-        geometry: Object.freeze({
-          radii: [3, 6, 9, 13, 17, 18],
-          corner: 'bevel',
-          scrollbar: 10,
-          thumb: 2,
-          track: 2,
-          shadow: 1.0,
-          glass: [0.72, 0.66],
-        }),
-        frame: Object.freeze({
-          hero: 0.14,
-          wide: 0.09,
-          position: 'center 62%',
-          wash: [0, 26, 74, 100],
-        }),
-        light: Object.freeze({
-          bg: '#FAF3E3',
-          surface: '#FFFDF6',
-          sunken: '#F3E7CD',
-          deep: '#EADCC0',
-          ink: '#3B2A18',
-          inkSoft: '#6F5232',
-          inkMuted: '#836641',
-          line: '#A49988',
-          brand: '#A9501B',
-          brandHover: '#8E4317',
-          brandText: '#A9501B',
-          brandSoft: '#EFDCC7',
-          onBrand: '#FFFFFF',
-          accent: '#2E7957',
-          success: '#337941',
-          warn: '#91630D',
-          error: '#B4402C',
-          done: '#7A4FA8',
-          ring: '#2F7D5A',
-          sidebar: '#F3E7CC',
-          sidebarActive: '#EAD8B5',
-          bubble: '#F7E4BE',
-          bubbleHi: '#EFD2A0',
-          input: '#FFFCF4',
-          code: '#FBF5E9',
-          shadow: '#6B4620',
-        }),
-        dark: Object.freeze({
-          bg: '#171310',
-          surface: '#211B16',
-          sunken: '#2A231C',
-          deep: '#332A21',
-          ink: '#F4E6D0',
-          inkSoft: '#CBB28C',
-          inkMuted: '#A38A66',
-          line: '#585553',
-          brand: '#F2A24A',
-          brandHover: '#F4B36B',
-          brandText: '#F2AE62',
-          brandSoft: '#43301C',
-          onBrand: '#111111',
-          accent: '#7FD3A0',
-          success: '#5CC97E',
-          warn: '#F0B23C',
-          error: '#FF7A66',
-          done: '#B79BEA',
-          ring: '#7FD3A0',
-          sidebar: '#1D1813',
-          sidebarActive: '#332A21',
-          bubble: '#2E251C',
-          bubbleHi: '#3A2E22',
-          input: '#241E18',
-          code: '#1F1A15',
-          shadow: '#000000',
-        }),
-      }),
-      Object.freeze({
-        id: 'ellinia',
-        wallpaper: 'wallpapers/desktop/maplestory-creatures-c665aef68v5q018b.jpg',
-        geometry: Object.freeze({
-          radii: [5, 9, 13, 18, 22, 24],
-          corner: 'scoop',
-          scrollbar: 10,
-          thumb: 2,
-          track: 2,
-          shadow: 1.05,
-          glass: [0.74, 0.68],
-        }),
-        frame: Object.freeze({
-          hero: 0.15,
-          wide: 0.1,
-          position: 'center 42%',
-          wash: [0, 24, 72, 100],
-        }),
-        light: Object.freeze({
-          bg: '#F7F1F8',
-          surface: '#FEFBFF',
-          sunken: '#EFE6F2',
-          deep: '#E5D9EC',
-          ink: '#2E2438',
-          inkSoft: '#5F4E6E',
-          inkMuted: '#756383',
-          line: '#9D95A2',
-          brand: '#6B4FA8',
-          brandHover: '#5A428D',
-          brandText: '#6B4FA8',
-          brandSoft: '#E3DAED',
-          onBrand: '#FFFFFF',
-          accent: '#9C5C1C',
-          success: '#35765A',
-          warn: '#896310',
-          error: '#B4405A',
-          done: '#8254BC',
-          ring: '#8A5FC0',
-          sidebar: '#F2EAF5',
-          sidebarActive: '#E7DAEE',
-          bubble: '#F2E5F6',
-          bubbleHi: '#E8D3F0',
-          input: '#FEFBFF',
-          code: '#FBF6FF',
-          shadow: '#3A2A55',
-        }),
-        dark: Object.freeze({
-          bg: '#171224',
-          surface: '#211A30',
-          sunken: '#2A2139',
-          deep: '#342A46',
-          ink: '#EDE7F7',
-          inkSoft: '#B9AECB',
-          inkMuted: '#958AA8',
-          line: '#585461',
-          brand: '#B79BEA',
-          brandHover: '#C4ADEE',
-          brandText: '#C4ACF2',
-          brandSoft: '#372D4C',
-          onBrand: '#111111',
-          accent: '#E8A15C',
-          success: '#63C99B',
-          warn: '#E9B84C',
-          error: '#FF8A9E',
-          done: '#CDB7F5',
-          ring: '#B79BEA',
-          sidebar: '#1B1528',
-          sidebarActive: '#2A2139',
-          bubble: '#2D2440',
-          bubbleHi: '#3A2F4F',
-          input: '#211A30',
-          code: '#14101C',
-          shadow: '#050310',
-        }),
-      }),
-      Object.freeze({
-        id: 'blackmage',
-        wallpaper: 'wallpapers/desktop/ecb0b7b846.jpg',
-        geometry: Object.freeze({
-          radii: [2, 4, 6, 9, 12, 12],
-          corner: 'notch',
-          scrollbar: 8,
-          thumb: 2,
-          track: 1,
-          shadow: 1.25,
-          glass: [0.84, 0.8],
-        }),
-        frame: Object.freeze({
-          hero: 0.17,
-          wide: 0.11,
-          position: 'center 34%',
-          wash: [0, 22, 70, 100],
-        }),
-        light: Object.freeze({
-          bg: '#F5F1E7',
-          surface: '#FFFDF7',
-          sunken: '#EBE3D2',
-          deep: '#DFD4BD',
-          ink: '#1C1913',
-          inkSoft: '#564B38',
-          inkMuted: '#77694F',
-          line: '#939088',
-          brand: '#7A5A10',
-          brandHover: '#664C0D',
-          brandText: '#6E5110',
-          brandSoft: '#E4DCC9',
-          onBrand: '#FFFFFF',
-          accent: '#8A3030',
-          success: '#3C7748',
-          warn: '#8C630F',
-          error: '#A33124',
-          done: '#5B4C9A',
-          ring: '#7A5A10',
-          sidebar: '#EDE7D8',
-          sidebarActive: '#E1D7C0',
-          bubble: '#F0E8D5',
-          bubbleHi: '#E6D9BF',
-          input: '#FFFDF7',
-          code: '#F8F3E6',
-          shadow: '#40300E',
-        }),
-        dark: Object.freeze({
-          bg: '#0C0D12',
-          surface: '#14161D',
-          sunken: '#1B1E27',
-          deep: '#232732',
-          ink: '#F3EBD8',
-          inkSoft: '#C9BC9C',
-          inkMuted: '#9C906F',
-          line: '#505154',
-          brand: '#FFC24A',
-          brandHover: '#FFCD6B',
-          brandText: '#FFC24A',
-          brandSoft: '#3D311D',
-          onBrand: '#111111',
-          accent: '#8FB8E0',
-          success: '#6BCB8A',
-          warn: '#F0B23C',
-          error: '#FF7A66',
-          done: '#B79BEA',
-          ring: '#FFC24A',
-          sidebar: '#101218',
-          sidebarActive: '#232732',
-          bubble: '#1B1E27',
-          bubbleHi: '#262A36',
-          input: '#14161D',
-          code: '#0A0B0F',
-          shadow: '#000000',
-        }),
-      }),
-      Object.freeze({
-        id: 'kerning',
-        wallpaper: 'wallpapers/desktop/guy-on-box-maplestory-0tdu3l7rgp58os4c.jpg',
-        geometry: Object.freeze({
-          radii: [4, 8, 12, 16, 20, 22],
-          corner: 'round',
-          scrollbar: 9,
-          thumb: 2,
-          track: 2,
-          shadow: 1.1,
-          glass: [0.76, 0.7],
-        }),
-        frame: Object.freeze({
-          hero: 0.15,
-          wide: 0.1,
-          position: 'center 46%',
-          wash: [0, 26, 74, 100],
-        }),
-        light: Object.freeze({
-          bg: '#F4F1F2',
-          surface: '#FDFBFC',
-          sunken: '#EAE4E8',
-          deep: '#DED6DC',
-          ink: '#221A20',
-          inkSoft: '#5A4A55',
-          inkMuted: '#75656F',
-          line: '#969094',
-          brand: '#A82B66',
-          brandHover: '#8D2456',
-          brandText: '#A82B66',
-          brandSoft: '#E9D5DE',
-          onBrand: '#FFFFFF',
-          accent: '#0D737D',
-          success: '#297755',
-          warn: '#8B620E',
-          error: '#B23A3A',
-          done: '#7A4FA8',
-          ring: '#A82B66',
-          sidebar: '#EFE9ED',
-          sidebarActive: '#E3DAE1',
-          bubble: '#F7E6EE',
-          bubbleHi: '#EFD3E0',
-          input: '#FDFBFC',
-          code: '#FAF6F9',
-          shadow: '#3A1B2A',
-        }),
-        dark: Object.freeze({
-          bg: '#131116',
-          surface: '#1C1921',
-          sunken: '#241F2A',
-          deep: '#2D2735',
-          ink: '#F2ECF3',
-          inkSoft: '#C0B4C4',
-          inkMuted: '#948899',
-          line: '#555457',
-          brand: '#FF6FA8',
-          brandHover: '#FF89B8',
-          brandText: '#FF85B5',
-          brandSoft: '#422433',
-          onBrand: '#111111',
-          accent: '#3FD8DC',
-          success: '#5FD39B',
-          warn: '#F0B23C',
-          error: '#FF7A7A',
-          done: '#B79BEA',
-          ring: '#3FD8DC',
-          sidebar: '#17141C',
-          sidebarActive: '#2A2333',
-          bubble: '#261D30',
-          bubbleHi: '#332640',
-          input: '#1C1921',
-          code: '#100E13',
-          shadow: '#000000',
-        }),
-      }),
-      Object.freeze({
-        id: 'elnath',
-        wallpaper: 'wallpapers/desktop/ice-slide-maplestory-n4u979qjsqd8ek34.jpg',
-        geometry: Object.freeze({
-          radii: [3, 7, 11, 15, 19, 20],
-          corner: 'round',
-          scrollbar: 8,
-          thumb: 2,
-          track: 2,
-          shadow: 0.85,
-          glass: [0.7, 0.64],
-        }),
-        frame: Object.freeze({
-          hero: 0.14,
-          wide: 0.09,
-          position: 'center 30%',
-          wash: [0, 24, 72, 100],
-        }),
-        light: Object.freeze({
-          bg: '#F0F7FB',
-          surface: '#FFFFFF',
-          sunken: '#E3EFF6',
-          deep: '#D5E7F1',
-          ink: '#10242E',
-          inkSoft: '#3F5C6A',
-          inkMuted: '#52707E',
-          line: '#8B989F',
-          brand: '#0B6E9E',
-          brandHover: '#095C85',
-          brandText: '#0B6E9E',
-          brandSoft: '#D0E4EE',
-          onBrand: '#FFFFFF',
-          accent: '#0E788C',
-          success: '#2A7358',
-          warn: '#7E5808',
-          error: '#9E3030',
-          done: '#6A5ACD',
-          ring: '#0B6E9E',
-          sidebar: '#E9F3F8',
-          sidebarActive: '#DBEBF3',
-          bubble: '#E6F2F8',
-          bubbleHi: '#D8EAF3',
-          input: '#FFFFFF',
-          code: '#F7FBFD',
-          shadow: '#1B3A48',
-        }),
-        dark: Object.freeze({
-          bg: '#0B1620',
-          surface: '#122230',
-          sunken: '#182B3B',
-          deep: '#1F3548',
-          ink: '#E6F4FA',
-          inkSoft: '#AFCBD9',
-          inkMuted: '#86A4B3',
-          line: '#4F575E',
-          brand: '#6FD3FF',
-          brandHover: '#89DBFF',
-          brandText: '#7FDBFF',
-          brandSoft: '#1F3C4D',
-          onBrand: '#111111',
-          accent: '#7FE0E8',
-          success: '#5FD3A8',
-          warn: '#F0C05A',
-          error: '#FF8A8A',
-          done: '#A9A0F5',
-          ring: '#6FD3FF',
-          sidebar: '#0E1B26',
-          sidebarActive: '#1F3548',
-          bubble: '#14293A',
-          bubbleHi: '#1C3648',
-          input: '#122230',
-          code: '#08121A',
-          shadow: '#000B12',
-        }),
-      }),
-      Object.freeze({
-        id: 'sakura',
-        wallpaper: 'wallpapers/desktop/mountains-maplestory-48jq6it4dmg9cwb0.jpg',
-        geometry: Object.freeze({
-          radii: [7, 11, 15, 20, 24, 26],
-          corner: 'round',
-          scrollbar: 12,
-          thumb: 3,
-          track: 3,
-          shadow: 0.8,
-          glass: [0.74, 0.68],
-        }),
-        frame: Object.freeze({
-          hero: 0.13,
-          wide: 0.08,
-          position: 'center 46%',
-          wash: [0, 26, 74, 100],
-        }),
-        light: Object.freeze({
-          bg: '#FDF2F1',
-          surface: '#FFFFFF',
-          sunken: '#F8E6E6',
-          deep: '#F0D8DA',
-          ink: '#3A2027',
-          inkSoft: '#6E4C57',
-          inkMuted: '#85626D',
-          line: '#A59496',
-          brand: '#B5486A',
-          brandHover: '#983C59',
-          brandText: '#B14768',
-          brandSoft: '#F3DADE',
-          onBrand: '#FFFFFF',
-          accent: '#356FAF',
-          success: '#2A7354',
-          warn: '#7E5808',
-          error: '#9E3030',
-          done: '#775CAE',
-          ring: '#4A86C8',
-          sidebar: '#FBEDEC',
-          sidebarActive: '#F6DEDD',
-          bubble: '#FBE7E7',
-          bubbleHi: '#F6D5D7',
-          input: '#FFFFFF',
-          code: '#FEF7F7',
-          shadow: '#5A2632',
-        }),
-        dark: Object.freeze({
-          bg: '#1C1316',
-          surface: '#261A1F',
-          sunken: '#302129',
-          deep: '#3A2A33',
-          ink: '#F8E9EC',
-          inkSoft: '#D0B3BC',
-          inkMuted: '#A78A94',
-          line: '#5C5557',
-          brand: '#FF9EBB',
-          brandHover: '#FFAFC7',
-          brandText: '#FFB0C8',
-          brandSoft: '#492F37',
-          onBrand: '#111111',
-          accent: '#8FBCF0',
-          success: '#5FD39B',
-          warn: '#F0C05A',
-          error: '#FF8A8A',
-          done: '#C0A8F0',
-          ring: '#8FBCF0',
-          sidebar: '#20161A',
-          sidebarActive: '#362732',
-          bubble: '#2A1D24',
-          bubbleHi: '#38262F',
-          input: '#261A1F',
-          code: '#161013',
-          shadow: '#000000',
-        }),
-      }),
-    ])
+    // Also match three confirmed sequel illustrations with unrelated filenames.
+    const SEQUEL_ASSET =
+      /(?:^|[/_. -])(?:maple[ _-]*story|冒险岛|楓之谷|메이플스토리|ms)[ _-]*2(?=$|[/_. -])|(?:^|\/)(?:dbac42187c|maplestory-on-white-5oeezbrnpqfsv8s8|maplestory-poster-logo-qx429js6ue8xvkwr)\./i
 
-    /**
-     * Classic town presets: a rendered town panorama from the collection
-     * paired with a hand-tuned palette, so the five best-known maps read
-     * as themselves instead of as "whatever the image averaged to".
-     */
-    const TOWN_SCENES = Object.freeze([
-      Object.freeze({
-        id: 'town-henesys',
-        town: true,
-        wallpaper: 'maps/100000000_Henesys.png',
-        geometry: Object.freeze({
-          radii: [4, 8, 12, 16, 20, 22],
-          corner: 'round',
-          scrollbar: 10,
-          thumb: 2,
-          track: 2,
-          shadow: 1.0,
-          glass: [0.74, 0.68],
-        }),
-        frame: Object.freeze({
-          hero: 0.5,
-          wide: 0.4,
-          position: 'center 62%',
-          wash: [0, 26, 72, 100],
-        }),
-        light: Object.freeze({
-          bg: '#F4F6E6',
-          surface: '#FCFDF4',
-          sunken: '#E9EED3',
-          deep: '#DCE4C0',
-          ink: '#26301A',
-          inkSoft: '#4F5D3A',
-          inkMuted: '#6A7850',
-          line: '#959C84',
-          brand: '#3F7D2E',
-          brandHover: '#346A26',
-          brandText: '#3A742B',
-          brandSoft: '#DDEBCF',
-          onBrand: '#FFFFFF',
-          accent: '#B8741A',
-          success: '#2F7A46',
-          warn: '#8A6410',
-          error: '#B0402C',
-          done: '#6B5BA8',
-          ring: '#3F7D2E',
-          sidebar: '#ECF0DA',
-          sidebarActive: '#DEE7C4',
-          bubble: '#E6F0CF',
-          bubbleHi: '#D8E8BA',
-          input: '#FCFDF4',
-          code: '#F6F9EA',
-          shadow: '#2F4A1E',
-        }),
-        dark: Object.freeze({
-          bg: '#10140C',
-          surface: '#171D11',
-          sunken: '#1E2617',
-          deep: '#26301D',
-          ink: '#EAF2DC',
-          inkSoft: '#BCCBA4',
-          inkMuted: '#93A37B',
-          line: '#52574B',
-          brand: '#8FD46A',
-          brandHover: '#A3DE82',
-          brandText: '#9ADA76',
-          brandSoft: '#26381D',
-          onBrand: '#111111',
-          accent: '#F0B25A',
-          success: '#63C98A',
-          warn: '#F0C05A',
-          error: '#FF8A70',
-          done: '#B7A6EA',
-          ring: '#8FD46A',
-          sidebar: '#131810',
-          sidebarActive: '#26301D',
-          bubble: '#1F2918',
-          bubbleHi: '#2A3621',
-          input: '#171D11',
-          code: '#0C1009',
-          shadow: '#000000',
-        }),
-      }),
-      Object.freeze({
-        id: 'town-ellinia',
-        town: true,
-        wallpaper: 'maps/101000000_Ellinia.png',
-        geometry: Object.freeze({
-          radii: [5, 9, 13, 18, 22, 24],
-          corner: 'scoop',
-          scrollbar: 10,
-          thumb: 2,
-          track: 2,
-          shadow: 1.05,
-          glass: [0.74, 0.68],
-        }),
-        frame: Object.freeze({
-          hero: 0.5,
-          wide: 0.4,
-          position: 'center 48%',
-          wash: [0, 24, 72, 100],
-        }),
-        light: Object.freeze({
-          bg: '#F3F0F8',
-          surface: '#FBFAFE',
-          sunken: '#E7E1F0',
-          deep: '#DAD1E8',
-          ink: '#241B33',
-          inkSoft: '#52446A',
-          inkMuted: '#6C5D84',
-          line: '#958DA3',
-          brand: '#5B3FA0',
-          brandHover: '#4C3588',
-          brandText: '#553A96',
-          brandSoft: '#DDD3EE',
-          onBrand: '#FFFFFF',
-          accent: '#2E8C7A',
-          success: '#2F7A5E',
-          warn: '#8A6410',
-          error: '#A83A5E',
-          done: '#8254BC',
-          ring: '#5B3FA0',
-          sidebar: '#ECE7F4',
-          sidebarActive: '#DFD6EC',
-          bubble: '#E8DFF4',
-          bubbleHi: '#DACDEE',
-          input: '#FBFAFE',
-          code: '#F6F3FB',
-          shadow: '#2E1F55',
-        }),
-        dark: Object.freeze({
-          bg: '#0E0B18',
-          surface: '#151124',
-          sunken: '#1C1730',
-          deep: '#241E3C',
-          ink: '#EAE5F7',
-          inkSoft: '#B8AECB',
-          inkMuted: '#9388A8',
-          line: '#55515F',
-          brand: '#A98BEA',
-          brandHover: '#B99EF0',
-          brandText: '#B29AEF',
-          brandSoft: '#2E2648',
-          onBrand: '#111111',
-          accent: '#5FD3B4',
-          success: '#63C99B',
-          warn: '#E9B84C',
-          error: '#FF8A9E',
-          done: '#CDB7F5',
-          ring: '#A98BEA',
-          sidebar: '#120E1D',
-          sidebarActive: '#241E3C',
-          bubble: '#211B38',
-          bubbleHi: '#2C2547',
-          input: '#151124',
-          code: '#0A0812',
-          shadow: '#000000',
-        }),
-      }),
-      Object.freeze({
-        id: 'town-orbis',
-        town: true,
-        wallpaper: 'maps/200000000_Orbis.png',
-        geometry: Object.freeze({
-          radii: [3, 6, 10, 14, 18, 18],
-          corner: 'bevel',
-          scrollbar: 9,
-          thumb: 2,
-          track: 2,
-          shadow: 0.95,
-          glass: [0.76, 0.7],
-        }),
-        frame: Object.freeze({
-          hero: 0.5,
-          wide: 0.4,
-          position: 'center 55%',
-          wash: [0, 26, 72, 100],
-        }),
-        light: Object.freeze({
-          bg: '#FBFAF5',
-          surface: '#FFFFFF',
-          sunken: '#F3EFE2',
-          deep: '#E8E2CF',
-          ink: '#2B2618',
-          inkSoft: '#645A3E',
-          inkMuted: '#80754F',
-          line: '#A39C88',
-          brand: '#8F6A0B',
-          brandHover: '#7A5A0A',
-          brandText: '#8F6A0B',
-          brandSoft: '#EFE3BF',
-          onBrand: '#FFFFFF',
-          accent: '#4A90C8',
-          success: '#3C7D55',
-          warn: '#8C630F',
-          error: '#B0402C',
-          done: '#7A5FB0',
-          ring: '#B8860B',
-          sidebar: '#F6F3E8',
-          sidebarActive: '#ECE6D3',
-          bubble: '#F7F0D8',
-          bubbleHi: '#F0E4BE',
-          input: '#FFFFFF',
-          code: '#FBF9F2',
-          shadow: '#6B5A20',
-        }),
-        dark: Object.freeze({
-          bg: '#12110D',
-          surface: '#1B1A14',
-          sunken: '#24221A',
-          deep: '#2E2B21',
-          ink: '#F7F1DF',
-          inkSoft: '#CFC4A2',
-          inkMuted: '#A3997A',
-          line: '#585650',
-          brand: '#FFD257',
-          brandHover: '#FFDC7A',
-          brandText: '#FFD76A',
-          brandSoft: '#3D3418',
-          onBrand: '#111111',
-          accent: '#7FB8E8',
-          success: '#6BCB8A',
-          warn: '#F0B23C',
-          error: '#FF7A66',
-          done: '#B79BEA',
-          ring: '#FFD257',
-          sidebar: '#16150F',
-          sidebarActive: '#2E2B21',
-          bubble: '#26231A',
-          bubbleHi: '#322E23',
-          input: '#1B1A14',
-          code: '#0D0C09',
-          shadow: '#000000',
-        }),
-      }),
-      Object.freeze({
-        id: 'town-ludibrium',
-        town: true,
-        wallpaper: 'maps/220000000_Ludibrium.png',
-        geometry: Object.freeze({
-          radii: [4, 8, 12, 16, 20, 22],
-          corner: 'round',
-          scrollbar: 11,
-          thumb: 3,
-          track: 2,
-          shadow: 0.9,
-          glass: [0.74, 0.68],
-        }),
-        frame: Object.freeze({
-          hero: 0.5,
-          wide: 0.4,
-          position: 'center 58%',
-          wash: [0, 26, 72, 100],
-        }),
-        light: Object.freeze({
-          bg: '#F0F6FC',
-          surface: '#FFFFFF',
-          sunken: '#E1EDF8',
-          deep: '#D2E3F3',
-          ink: '#12263A',
-          inkSoft: '#3E5870',
-          inkMuted: '#566F86',
-          line: '#8C9AA6',
-          brand: '#1E6FD0',
-          brandHover: '#195DB0',
-          brandText: '#1B68C4',
-          brandSoft: '#D3E4F8',
-          onBrand: '#FFFFFF',
-          accent: '#E0562B',
-          success: '#2A7A55',
-          warn: '#8A6410',
-          error: '#C23A3A',
-          done: '#7A5FB0',
-          ring: '#1E6FD0',
-          sidebar: '#E8F1FA',
-          sidebarActive: '#D9E8F6',
-          bubble: '#DCEBFA',
-          bubbleHi: '#CBE0F7',
-          input: '#FFFFFF',
-          code: '#F6FAFE',
-          shadow: '#1B3A5A',
-        }),
-        dark: Object.freeze({
-          bg: '#0B1420',
-          surface: '#111E2E',
-          sunken: '#17273A',
-          deep: '#1E3249',
-          ink: '#E6F1FB',
-          inkSoft: '#AEC6DA',
-          inkMuted: '#86A0B6',
-          line: '#4F5861',
-          brand: '#5FB0FF',
-          brandHover: '#7CC0FF',
-          brandText: '#6DB6FF',
-          brandSoft: '#1D3550',
-          onBrand: '#111111',
-          accent: '#FF8A5C',
-          success: '#5FD39B',
-          warn: '#F0C05A',
-          error: '#FF8A8A',
-          done: '#A9A0F5',
-          ring: '#5FB0FF',
-          sidebar: '#0D1824',
-          sidebarActive: '#1E3249',
-          bubble: '#16273B',
-          bubbleHi: '#1D334B',
-          input: '#111E2E',
-          code: '#08101A',
-          shadow: '#000000',
-        }),
-      }),
-      Object.freeze({
-        id: 'town-time',
-        town: true,
-        wallpaper: 'maps/270000000_Temple_of_Time.png',
-        geometry: Object.freeze({
-          radii: [2, 4, 7, 10, 13, 13],
-          corner: 'notch',
-          scrollbar: 8,
-          thumb: 2,
-          track: 1,
-          shadow: 1.2,
-          glass: [0.8, 0.76],
-        }),
-        frame: Object.freeze({
-          hero: 0.5,
-          wide: 0.4,
-          position: 'center 50%',
-          wash: [0, 24, 70, 100],
-        }),
-        light: Object.freeze({
-          bg: '#EEF1F6',
-          surface: '#F9FAFC',
-          sunken: '#DFE5EE',
-          deep: '#CFD8E5',
-          ink: '#141C2B',
-          inkSoft: '#445068',
-          inkMuted: '#5C6A82',
-          line: '#8A94A3',
-          brand: '#2B3F7A',
-          brandHover: '#223466',
-          brandText: '#283A70',
-          brandSoft: '#D5DDEC',
-          onBrand: '#FFFFFF',
-          accent: '#A8822C',
-          success: '#2F6F58',
-          warn: '#8A6410',
-          error: '#A83A3A',
-          done: '#6A5ACD',
-          ring: '#2B3F7A',
-          sidebar: '#E6EAF2',
-          sidebarActive: '#D6DEEB',
-          bubble: '#DDE4F0',
-          bubbleHi: '#CED8E8',
-          input: '#F9FAFC',
-          code: '#F4F6FA',
-          shadow: '#1A2748',
-        }),
-        dark: Object.freeze({
-          bg: '#080C16',
-          surface: '#0F1524',
-          sunken: '#151D30',
-          deep: '#1C263D',
-          ink: '#E4EAF6',
-          inkSoft: '#AAB7CE',
-          inkMuted: '#8290A8',
-          line: '#4C5462',
-          brand: '#8AA4F0',
-          brandHover: '#A2B8F5',
-          brandText: '#94ACF2',
-          brandSoft: '#1F2A48',
-          onBrand: '#111111',
-          accent: '#E8C36A',
-          success: '#63C99B',
-          warn: '#F0C05A',
-          error: '#FF8A8A',
-          done: '#A9A0F5',
-          ring: '#8AA4F0',
-          sidebar: '#0B101C',
-          sidebarActive: '#1C263D',
-          bubble: '#162038',
-          bubbleHi: '#1E2B47',
-          input: '#0F1524',
-          code: '#060910',
-          shadow: '#000000',
-        }),
-      }),
-    ])
-
-    /** Every scene package, in display order: wallpaper scenes, then towns. */
-    const ALL_SCENES = Object.freeze([...SCENES, ...TOWN_SCENES])
-
-    const SCENE_BY_ID = Object.freeze(
-      Object.fromEntries(ALL_SCENES.map((scene) => [scene.id, scene])),
-    )
-
-    /** Unknown ids fall back to the first scene instead of an unthemed page. */
-    const SCENE_FALLBACK = SCENE_BY_ID.henesys
-
-    /** Scene ids in display order. */
     const THEME_IDS = Object.freeze(ALL_SCENES.map((scene) => scene.id))
 
     /**
@@ -1252,7 +447,7 @@ window.__ModuleLoader__.load({
 
     /** Compose (and memoize) one scene's override layer. `stats` re-derives
      * the accent roles from a custom backdrop; `frame` opens the canvas. */
-    const paletteCache = new Map()
+    const paletteCache = boundedMap(48)
     function paletteFor(theme, stats, frame = false) {
       const scene = withStats(SCENE_BY_ID[theme] ?? SCENE_FALLBACK, stats)
       const key = `${scene.id}|${stats?.key ?? ''}|${frame ? 'frame' : 'solid'}`
@@ -1319,189 +514,6 @@ window.__ModuleLoader__.load({
      * instead of the whole sheet. Stable hooks (data-slot, data-*, role,
      * aria-*) are used directly wherever the client offers them.
      * ------------------------------------------------------------------ */
-
-    /** Skin knobs per scene: frame weight, button lip, gloss, rim glow and
-     * the ornament that marks tabs and bullets. */
-    const SKINS = Object.freeze({
-      henesys: Object.freeze({ frame: 2, lip: 3, gloss: [0.55, 0.22], glow: 0, ornament: 'leaf' }),
-      ellinia: Object.freeze({ frame: 2, lip: 2, gloss: [0.5, 0.2], glow: 0.12, ornament: 'leaf' }),
-      blackmage: Object.freeze({
-        frame: 1,
-        lip: 2,
-        gloss: [0.32, 0.1],
-        glow: 0.3,
-        ornament: 'star',
-      }),
-      kerning: Object.freeze({
-        frame: 1,
-        lip: 0,
-        gloss: [0.35, 0.12],
-        glow: 0.7,
-        ornament: 'spark',
-      }),
-      elnath: Object.freeze({ frame: 1, lip: 0, gloss: [0.6, 0.22], glow: 0.4, ornament: 'snow' }),
-      sakura: Object.freeze({
-        frame: 2,
-        lip: 2,
-        gloss: [0.55, 0.2],
-        glow: 0.08,
-        ornament: 'petal',
-      }),
-      'town-henesys': Object.freeze({
-        frame: 2,
-        lip: 3,
-        gloss: [0.55, 0.22],
-        glow: 0,
-        ornament: 'leaf',
-      }),
-      'town-ellinia': Object.freeze({
-        frame: 2,
-        lip: 2,
-        gloss: [0.5, 0.2],
-        glow: 0.12,
-        ornament: 'leaf',
-      }),
-      'town-orbis': Object.freeze({
-        frame: 1,
-        lip: 2,
-        gloss: [0.6, 0.24],
-        glow: 0.2,
-        ornament: 'star',
-      }),
-      'town-ludibrium': Object.freeze({
-        frame: 2,
-        lip: 3,
-        gloss: [0.6, 0.24],
-        glow: 0,
-        ornament: 'spark',
-      }),
-      'town-time': Object.freeze({
-        frame: 1,
-        lip: 2,
-        gloss: [0.4, 0.14],
-        glow: 0.25,
-        ornament: 'star',
-      }),
-    })
-
-    /** Window-frame materials: the eight colors one 24x24 pixel-art frame is
-     * drawn from. Outline, bevel highlight, band, bevel shade, inner line,
-     * trim line, corner studs. */
-    const FRAME_ART = Object.freeze({
-      wood: Object.freeze({
-        line: '#2b1a0c',
-        hi: '#e2b06a',
-        mid: '#b9813f',
-        lo: '#7a4f22',
-        inner: '#4a2e12',
-        trim: '#f2c14e',
-        stud: '#fff1b8',
-      }),
-      moss: Object.freeze({
-        line: '#1c1626',
-        hi: '#a58bd0',
-        mid: '#5d4a86',
-        lo: '#3a2d59',
-        inner: '#241b3a',
-        trim: '#9fe0c8',
-        stud: '#e6dcff',
-      }),
-      gold: Object.freeze({
-        line: '#2a1f08',
-        hi: '#fff0b0',
-        mid: '#d9a93a',
-        lo: '#9a7220',
-        inner: '#5a420e',
-        trim: '#fff6cf',
-        stud: '#ffffff',
-      }),
-      neon: Object.freeze({
-        line: '#0b0710',
-        hi: '#ff7fc0',
-        mid: '#2a1f3a',
-        lo: '#15101f',
-        inner: '#0b0710',
-        trim: '#3fd8dc',
-        stud: '#ff7fc0',
-      }),
-      ice: Object.freeze({
-        line: '#17303c',
-        hi: '#ffffff',
-        mid: '#bfe2f2',
-        lo: '#7fb3cc',
-        inner: '#3f6f88',
-        trim: '#e8f8ff',
-        stud: '#ffffff',
-      }),
-      lacquer: Object.freeze({
-        line: '#3a1a24',
-        hi: '#ffd9e2',
-        mid: '#c96a84',
-        lo: '#8f3f58',
-        inner: '#5a2235',
-        trim: '#ffe9a8',
-        stud: '#fff5f7',
-      }),
-      toy: Object.freeze({
-        line: '#10243a',
-        hi: '#8fc8ff',
-        mid: '#2f7fd6',
-        lo: '#1c4f8f',
-        inner: '#12305a',
-        trim: '#ffd23f',
-        stud: '#ff6b4a',
-      }),
-    })
-
-    /** The frame material each scene's windows are built from. */
-    const FRAME_MATERIALS = Object.freeze({
-      henesys: 'wood',
-      ellinia: 'moss',
-      blackmage: 'gold',
-      kerning: 'neon',
-      elnath: 'ice',
-      sakura: 'lacquer',
-      'town-henesys': 'wood',
-      'town-ellinia': 'moss',
-      'town-orbis': 'gold',
-      'town-ludibrium': 'toy',
-      'town-time': 'gold',
-    })
-
-    /**
-     * One window frame as a nine-slice image: an 8px corner band (outline,
-     * bevel, body, inner line, trim) around an unpainted center, so
-     * `border-image: var(--m-frame-art) 8 / 16px / 0 round` tiles it along
-     * every edge at whole-pixel scale.
-     * @param material - key of {@link FRAME_ART}.
-     * @returns a CSS `url()` with the frame as an SVG data URL.
-     */
-    function frameArtUrl(material) {
-      const paint = FRAME_ART[material] ?? FRAME_ART.wood
-      const svg =
-        "<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' shape-rendering='crispEdges'>" +
-        `<rect width='24' height='24' fill='${paint.line}'/>` +
-        `<rect x='1' y='1' width='22' height='22' fill='${paint.mid}'/>` +
-        `<path d='M1 1h22v1H1zM1 2h1v21H1z' fill='${paint.hi}'/>` +
-        `<path d='M1 22h22v1H1zM22 1h1v22h-1z' fill='${paint.lo}'/>` +
-        `<path d='M3 3h3v1H3zM10 2h4v1h-4zM17 3h3v1h-3zM2 11h1v4H2zM21 9h1v5h-1zM4 21h5v1H4zM13 21h3v1h-3z' fill='${paint.lo}' opacity='.5'/>` +
-        `<rect x='6' y='6' width='12' height='12' fill='${paint.inner}'/>` +
-        `<rect x='7' y='7' width='10' height='10' fill='${paint.trim}'/>` +
-        `<path d='M2 2h2v2H2zM20 2h2v2h-2zM2 20h2v2H2zM20 20h2v2h-2z' fill='${paint.stud}'/>` +
-        '</svg>'
-      return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
-    }
-
-    /** Ornament silhouettes, drawn as masks so CSS paints them in any role. */
-    const ORNAMENTS = Object.freeze({
-      leaf: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 1.6 14.3 7.1 19.8 5.2 17.6 10.4 22.4 12.2 17.6 14 19.8 19.2 14.3 17.3 12 22.8 9.7 17.3 4.2 19.2 6.4 14 1.6 12.2 6.4 10.4 4.2 5.2 9.7 7.1Z'/></svg>",
-      star: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 1.5 14.3 9.7 22.5 12 14.3 14.3 12 22.5 9.7 14.3 1.5 12 9.7 9.7Z'/></svg>",
-      snow: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M11 2h2v20h-2z'/><path d='M11 2h2v20h-2z' transform='rotate(60 12 12)'/><path d='M11 2h2v20h-2z' transform='rotate(120 12 12)'/></svg>",
-      petal:
-        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2.6c1 1.7 2.4 3 4.2 4.2 1.9 1.9 2.8 4.4 2.8 7.2 0 4-3.1 7.4-7 7.4s-7-3.4-7-7.4c0-2.8.9-5.3 2.8-7.2C9.6 5.6 11 4.3 12 2.6Z'/></svg>",
-      spark:
-        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2 20 12 12 22 4 12Z'/></svg>",
-    })
 
     /**
      * The classes the skin asks for, by module. Each module is named by a
@@ -1977,25 +989,33 @@ window.__ModuleLoader__.load({
     }
 
     /** The skin's own custom properties for one scene and mode. */
+    function sceneWeave(scene) {
+      const path = INLAYS[FRAME_MATERIALS[scene.id]]
+      const tile = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='6 0 12 6' shape-rendering='crispEdges'><path d='${path}' fill='white' opacity='.11'/></svg>`
+      return `url("data:image/svg+xml,${encodeURIComponent(tile)}")`
+    }
+
     function skinVariables(scene, mode, frosted = true) {
       const role = scene[mode]
       const skin = SKINS[scene.id] ?? SKINS[SCENE_FALLBACK.id]
       const light = mode === 'light'
-      const ink = light ? role.ink : blendHex(role.inkMuted, 72, role.line)
+      const ink = role.ink
       const { frame, lip, glow } = skin
       return {
+        ...surfaceTokens(scene, mode),
         '--m-ink': ink,
-        '--m-ink-2': rgba(ink, 0.5),
+        '--m-ink-2': rgba(ink, 0.32),
         '--m-ink-3': rgba(ink, 0.2),
         '--m-ink-soft': role.inkSoft,
         '--m-brand': role.brand,
         '--m-fw': `${frame}px`,
         '--m-lip': `${lip}px`,
-        '--m-frame': `${frame}px solid ${ink}`,
+        '--m-frame': '1px solid var(--m-edge)',
         '--m-gloss': String(skin.gloss[light ? 0 : 1]),
         '--m-bevel': `inset 0 1px 0 rgba(255, 255, 255, ${light ? 0.8 : 0.1}), inset 0 -1px 0 rgba(0, 0, 0, ${light ? 0.12 : 0.34})`,
         '--m-slot-bevel': `inset 0 1px 0 rgba(0, 0, 0, ${light ? 0.14 : 0.4}), inset 0 -1px 0 rgba(255, 255, 255, ${light ? 0.8 : 0.08}), 0 0 0 1px ${rgba(ink, 0.2)}`,
-        '--m-lip-shadow': lip > 0 ? `0 ${lip}px 0 ${ink}` : '0 0 0 0 transparent',
+        '--m-lip-shadow':
+          lip > 0 ? `0 ${lip}px 0 ${rgba(role.shadow, 0.23)}` : '0 0 0 0 transparent',
         '--m-glow-shadow':
           glow > 0
             ? `0 0 0 1px ${rgba(role.brand, Number((glow * 0.45).toFixed(2)))}, 0 0 ${Math.round(8 + glow * 10)}px ${rgba(role.brand, Number((glow * 0.4).toFixed(2)))}`
@@ -2016,568 +1036,11 @@ window.__ModuleLoader__.load({
         '--m-go-ink': inkOn(role.accent),
         '--m-gold': light ? '#D9A520' : '#FFD257',
         '--m-frame-art': frameArtUrl(FRAME_MATERIALS[scene.id] ?? 'wood'),
+        '--m-plate-fill': `${sceneWeave(scene)} left bottom repeat-x, linear-gradient(180deg, var(--m-plate-1), var(--m-plate-2))`,
         '--m-ornament': `url("data:image/svg+xml,${encodeURIComponent(ORNAMENTS[skin.ornament] ?? ORNAMENTS.leaf)}")`,
         '--dsw-menu-backdrop-filter': frosted ? 'blur(12px) saturate(1.06)' : 'none',
       }
     }
-
-    /** Mask shorthand that paints an ornament silhouette in any color. */
-    const ORNAMENT_MASK =
-      'mask: var(--m-ornament) center / contain no-repeat; -webkit-mask: var(--m-ornament) center / contain no-repeat;'
-
-    /**
-     * The skin sheet: `[selector, declarations]`, in cascade order. A
-     * selector may list alternatives; each is resolved on its own. `@hover `
-     * moves a rule into the hover media query.
-     */
-    const SKIN_RULES = [
-      /* Sidebar column and chrome */
-      [
-        '[data-slot="sidebar"] {layout.sidebarCol}',
-        'border-right: var(--m-fw) solid var(--m-ink-2);',
-      ],
-      [
-        '[data-slot="sidebar.session.action"] {sidebar.newSession}',
-        'background: linear-gradient(180deg, var(--m-plate-1), var(--m-plate-2));' +
-          'border: var(--m-frame);' +
-          'color: var(--m-plate-ink);' +
-          'box-shadow: var(--m-bevel), var(--m-lip-shadow);' +
-          'font-weight: 700;' +
-          'text-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);',
-      ],
-      [
-        '@hover [data-slot="sidebar.session.action"] {sidebar.newSession}:hover',
-        'filter: brightness(1.08) saturate(1.04);',
-      ],
-      [
-        '[data-slot="sidebar.session.action"] {sidebar.newSession}:active',
-        'transform: translateY(calc(var(--m-lip) - 1px)); box-shadow: var(--m-bevel), 0 1px 0 var(--m-ink);',
-      ],
-      ['button:has(> {sidebar.panelGlyph})', 'border-radius: var(--dsw-radius-md);'],
-      [
-        `${tripleAttributes('[data-slot="sidebar.brand.mark"]')} img, ${tripleAttributes('[data-slot="sidebar.brand.mark"]')} svg`,
-        'display: block; transform: translateY(1px);',
-      ],
-      [
-        '{sidebar.panelGlyph}',
-        'width: 26px; height: 26px; border-radius: 8px;' +
-          'background: var(--m-slot);' +
-          'box-shadow: var(--m-slot-bevel);' +
-          'color: var(--m-ink-soft);',
-      ],
-      ['@hover button:has(> {sidebar.panelGlyph}):hover', 'background: var(--m-plate-soft);'],
-      [
-        '@hover button:has(> {sidebar.panelGlyph}):hover {sidebar.panelGlyph}',
-        'background: var(--m-plate-soft-2); color: var(--m-brand);',
-      ],
-      ['{sidebar.settingsArea}', 'border-top: 1px solid var(--m-ink-3); padding-top: 4px;'],
-
-      /* Sidebar session list — the orca project sidebar */
-      [
-        '{orca.root} {orca.title}',
-        'display: inline-flex; align-items: center; gap: 6px; color: var(--m-ink-soft);',
-      ],
-      [
-        '{orca.root} {orca.title}::before',
-        `content: ""; width: 11px; height: 11px; background: var(--m-brand); ${ORNAMENT_MASK}`,
-      ],
-      [
-        '{orca.root} {orca.project-switcher}',
-        'border: 1px solid var(--m-ink-2);' +
-          'background: linear-gradient(180deg, var(--m-surf-hi), var(--m-surf));' +
-          'box-shadow: var(--m-bevel), 0 2px 0 var(--m-ink-3);',
-      ],
-      ['@hover {orca.root} {orca.project-switcher}:hover', 'background: var(--m-plate-soft);'],
-      [
-        '{orca.root} {orca.switcher-tabs}',
-        'padding: 3px; background: var(--m-slot); box-shadow: var(--m-slot-bevel);',
-      ],
-      ['{orca.root} {orca.switcher-tab}', 'font-weight: 600; color: var(--m-ink-soft);'],
-      [
-        '{orca.root} {orca.switcher-tab}.is-active',
-        'background: linear-gradient(180deg, var(--m-plate-1), var(--m-plate-2));' +
-          'color: var(--m-plate-ink); font-weight: 700;' +
-          'box-shadow: inset 0 1px 0 rgba(255, 255, 255, var(--m-gloss)), 0 1px 0 var(--m-ink);',
-      ],
-      ['{orca.root} {orca.session}', 'margin-bottom: 3px; border: 1px solid transparent;'],
-      [
-        '@hover {orca.root} {orca.session}:hover',
-        'background: var(--m-plate-soft); border-color: var(--m-ink-3);',
-      ],
-      [
-        '{orca.root} {orca.session}.is-current',
-        'background: linear-gradient(180deg, var(--m-plate-soft-2), var(--m-plate-soft));' +
-          'border-color: var(--m-ink-2);' +
-          'box-shadow: inset 3px 0 0 var(--m-brand), var(--m-bevel);',
-      ],
-      ['{orca.root} {orca.session}.is-current {orca.session-title}', 'font-weight: 700;'],
-      [
-        '{orca.root} {orca.status-dot}',
-        'width: 8px; height: 8px; margin: 2px; border-radius: 2px; opacity: 0.85; box-shadow: 0 0 0 1px var(--m-ink-3);',
-      ],
-      ['{orca.root} {orca.session-time}', 'color: var(--m-ink-soft);'],
-      ['{orca.root} {orca.worktree}', 'border: 1px dashed var(--m-ink-3);'],
-      [
-        '{orca.root} {orca.session-actions}',
-        'background: var(--m-surf); border: 1px solid var(--m-ink-2); box-shadow: var(--m-bevel), 0 2px 6px var(--m-drop);',
-      ],
-      [
-        '{orca.root} {orca.group-head}, {orca.root} {orca.project}, {orca.root} {orca.pinned-group}',
-        'border: 1px solid var(--m-ink-3); box-shadow: var(--m-bevel);',
-      ],
-
-      /* Sidebar session list — the client's own workspace browser */
-      ['{rows.sessionRow}', 'border-radius: var(--dsw-radius-md);'],
-      ['@hover {rows.sessionRow}:hover', 'background: var(--m-plate-soft);'],
-      [
-        '{rows.sessionRow}{rows.selected}',
-        'background: linear-gradient(180deg, var(--m-plate-soft-2), var(--m-plate-soft));' +
-          'box-shadow: inset 0 0 0 1px var(--m-ink-2), inset 3px 0 0 var(--m-brand);',
-      ],
-      ['{rows.sessionRow}{rows.selected} {rows.title}', 'font-weight: 700;'],
-      ['{rows.projectRow} {rows.title}', 'font-weight: 700;'],
-
-      /* Conversation column */
-      [
-        '{conversation.header}',
-        'border-bottom: 1px solid var(--m-ink-3);' +
-          'background: color-mix(in srgb, var(--dsw-alias-bg-base) 80%, transparent);',
-      ],
-      [
-        '[data-conversation-tabs] button[role="tab"][aria-selected="true"]',
-        'color: var(--m-brand); font-weight: 700;',
-      ],
-      [
-        '[data-conversation-tabs] button[role="tab"][aria-selected="true"]::after',
-        'background: var(--m-brand); height: 3px;',
-      ],
-      [
-        '{user.userRow}:has([data-maple-avatar])',
-        'display: grid; grid-template-columns: minmax(0, 1fr) auto auto; justify-items: end;' +
-          'align-items: end; column-gap: 8px; row-gap: 6px;',
-      ],
-      ['{user.userRow}:has([data-maple-avatar]) > *', 'grid-column: 2;'],
-      [
-        '{user.userRow}:has([data-maple-avatar]) {user.userStack}',
-        'max-width: calc(var(--dsh-chat-content-width, 748px) * 0.702);',
-      ],
-      ['{user.userRow} [data-maple-avatar]', 'grid-column: 3; grid-row: 1;'],
-      [
-        '[data-message-bubble]',
-        'position: relative;' +
-          'background: linear-gradient(180deg, var(--m-bubble-hi), var(--m-bubble));' +
-          'border: var(--m-frame);' +
-          'border-radius: 16px 16px 5px 16px;' +
-          'box-shadow: var(--m-bevel), 0 2px 0 var(--m-ink-3);',
-      ],
-      [
-        '[data-message-bubble]::after',
-        'content: ""; position: absolute; right: 18px; bottom: -5px; width: 10px; height: 10px;' +
-          'background: var(--m-bubble);' +
-          'border-right: var(--m-fw) solid var(--m-ink); border-bottom: var(--m-fw) solid var(--m-ink);' +
-          'border-bottom-right-radius: 3px; transform: rotate(45deg);',
-      ],
-      [
-        '[data-step-process] button[data-process-activity]',
-        'display: inline-flex; align-items: center; gap: 6px; width: fit-content;' +
-          'padding: 1px 4px; border: 0; border-radius: 0; background: none; box-shadow: none;' +
-          'color: color-mix(in srgb, var(--m-ink) 78%, transparent);' +
-          'font-size: 13px; font-weight: 400; letter-spacing: 0;',
-      ],
-      [
-        `${tripleAttributes('[data-step-process] button[data-process-activity]')} span`,
-        'font-size: inherit; font-weight: inherit;',
-      ],
-      [
-        '@hover [data-step-process] button[data-process-activity]:hover',
-        'color: var(--m-ink); background: none;',
-      ],
-      [
-        '[data-step-process-icon]',
-        'width: 18px; height: 18px; border-radius: 0; background: none; box-shadow: none; color: inherit;',
-      ],
-      ['button[data-turn-process]', 'width: fit-content; border: 0; background: none;'],
-      [
-        'button[data-turn-process] {turnprocess.label}',
-        'padding: 2px 12px; border: 1px solid var(--m-ink-2); border-radius: 999px;' +
-          'background: linear-gradient(180deg, var(--m-plate-soft-2), var(--m-plate-soft));' +
-          'color: var(--m-ink); font-weight: 700; box-shadow: var(--m-bevel), 0 1px 0 var(--m-ink-3);',
-      ],
-      [
-        '[data-turn-trigger]',
-        'display: inline-flex; width: fit-content; border: 1px solid var(--m-ink-2);' +
-          'border-radius: 999px; background: var(--m-plate-soft);' +
-          'box-shadow: var(--m-bevel), 0 1px 0 var(--m-ink-3); color: var(--m-ink);',
-      ],
-      [
-        '@hover [data-turn-trigger]:hover, @hover button[data-turn-process]:hover {turnprocess.label}',
-        'background: var(--m-plate-soft-2);',
-      ],
-      [
-        '[data-variant="think"][data-expanded]',
-        'border-left: 2px solid var(--m-ink-3); padding-left: 10px;',
-      ],
-
-      /* Tool, thinking and context rows: parchment plates with a slot plaque */
-      [
-        '[data-step-process] [data-disclosure-row], [data-chat-flow] [data-disclosure-row], [data-slot="tool.call.toolview"] [data-disclosure-row], [data-variant="bash"][data-expandable]',
-        'border: 0; border-radius: 0; padding: 1px 4px; min-height: 22px; background: none; box-shadow: none;' +
-          'color: color-mix(in srgb, var(--m-ink) 68%, transparent);',
-      ],
-      [
-        `${tripleAttributes('[data-step-process] [data-disclosure-row]')} span, ${tripleAttributes('[data-chat-flow] [data-disclosure-row]')} span, ${tripleAttributes('[data-slot="tool.call.toolview"] [data-disclosure-row]')} span`,
-        'color: inherit;',
-      ],
-      [
-        '[data-variant="think"] [data-disclosure-row]',
-        'color: color-mix(in srgb, var(--dsw-static-blue-500) 90%, transparent);',
-      ],
-      [
-        '@hover [data-step-process] [data-disclosure-row]:hover, @hover [data-chat-flow] [data-disclosure-row]:hover, @hover [data-variant="bash"][data-expandable]:hover, @hover [data-variant="think"] [data-disclosure-row]:hover',
-        'color: var(--m-ink);',
-      ],
-      [
-        '{disclosure.leading}, {bash.leading}',
-        'display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px;' +
-          'border-radius: 0; background: none; box-shadow: none; color: inherit; opacity: 0.9;',
-      ],
-      [
-        '[data-slot="tool.call.toolview"] [data-variant][aria-expanded="true"], [data-disclosure-row][aria-expanded="true"]',
-        'color: var(--m-ink); background: none; box-shadow: none;',
-      ],
-      [
-        '{toolrow.bodyWrap}, {bash.bodyWrap}',
-        'border: 0; border-left: 2px solid var(--m-ink-3); border-radius: 0 4px 4px 0;' +
-          'margin-left: 6px; background: color-mix(in srgb, var(--m-slot) 55%, transparent);',
-      ],
-      [
-        '[data-slot="tool.call.toolview"] [data-variant][data-state="error"] [data-disclosure-row], [data-slot="tool.call.toolview"] [data-variant="bash"][data-state="error"]',
-        'box-shadow: inset 3px 0 0 var(--dsw-alias-state-error-primary), inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-state-error-primary) 45%, transparent);',
-      ],
-      [
-        '[data-slot="tool.call.toolview"] [data-variant][data-state="running"] [data-disclosure-row], [data-slot="tool.call.toolview"] [data-variant="bash"][data-state="running"]',
-        'box-shadow: inset 3px 0 0 var(--m-brand), inset 0 0 0 1px color-mix(in srgb, var(--m-brand) 40%, transparent);',
-      ],
-
-      /* Assistant markdown */
-      [
-        '{markdown.markdown} h1, {markdown.markdown} h2, {markdown.markdown} h3, {markdown.markdown} h4',
-        'color: var(--m-ink);',
-      ],
-      ['{markdown.markdown} h2', 'display: flex; align-items: center; gap: 8px;'],
-      [
-        '{markdown.markdown} h2::before',
-        `content: ""; flex: none; width: 15px; height: 15px; background: var(--m-brand); ${ORNAMENT_MASK}`,
-      ],
-      [
-        '{markdown.markdown} :not(pre) > code',
-        'border: 1px solid var(--m-ink-3); background: var(--m-slot); box-shadow: inset 0 1px 0 var(--m-bevel-lo);',
-      ],
-      [
-        '{markdown.markdown} blockquote',
-        'border-left: 3px solid var(--m-brand); background: var(--m-plate-soft);' +
-          'border-radius: 0 8px 8px 0; padding: 6px 12px;',
-      ],
-      ['{markdown.markdown} hr', 'border-top: 2px dotted var(--m-ink-3);'],
-      ['{markdown.markdown} th', 'background: var(--m-plate-soft);'],
-      ['{markdown.markdown} li::marker', 'color: var(--m-brand);'],
-      [
-        '.md-code-block.md-code-block',
-        'border: var(--m-frame); border-radius: var(--dsw-radius-lg); overflow: hidden;' +
-          'box-shadow: var(--m-bevel), var(--m-lip-shadow);',
-      ],
-      [
-        '[data-code-block-banner]',
-        'background: linear-gradient(180deg, var(--m-plate-1), var(--m-plate-2));' +
-          'color: var(--m-plate-ink); border-bottom: var(--m-fw) solid var(--m-ink); font-weight: 700;',
-      ],
-      ['[data-code-block-banner] *', 'color: inherit;'],
-
-      /* Composer */
-      [
-        '[data-composer-card]',
-        'position: relative;' +
-          'background: linear-gradient(180deg, var(--m-surf-hi), var(--m-surf));' +
-          'border: var(--m-frame);' +
-          'box-shadow: var(--m-bevel), var(--m-lip-shadow), var(--m-glow-shadow);',
-      ],
-      ['[data-composer-card]:focus-within', 'border-color: var(--m-brand);'],
-      [
-        '{composer.primary}',
-        'border: var(--m-frame); border-radius: 7px;' +
-          'background: linear-gradient(180deg, var(--m-go-1), var(--m-go-2));' +
-          'color: var(--m-go-ink);' +
-          'box-shadow: inset 0 1px 0 rgba(255, 255, 255, var(--m-gloss)), 0 2px 0 var(--m-ink);',
-      ],
-      ['@hover {composer.primary}:hover:not(:disabled)', 'filter: brightness(1.08);'],
-      [
-        '{composer.primary}:active:not(:disabled)',
-        'transform: translateY(0); box-shadow: inset 0 1px 0 rgba(255, 255, 255, var(--m-gloss)), 0 0 0 var(--m-ink);',
-      ],
-      [
-        '{composer.add}, {model.trigger}, {permission.trigger}',
-        'border-radius: 5px; background: var(--m-slot); box-shadow: var(--m-slot-bevel);',
-      ],
-      [
-        '@hover {composer.add}:hover:not(:disabled), @hover {model.trigger}:hover:not(:disabled), @hover {permission.trigger}:hover:not(:disabled)',
-        'background: var(--m-plate-soft-2);',
-      ],
-      [
-        '[data-composer-card] button[aria-haspopup]:not([aria-label^="选择模型"])',
-        'border-radius: 5px; padding: 0 7px; height: 26px;' +
-          'background: var(--m-slot); box-shadow: var(--m-slot-bevel); color: var(--m-ink-soft);',
-      ],
-      [
-        '@hover [data-composer-card] button[aria-haspopup]:not([aria-label^="选择模型"]):hover',
-        'background: var(--m-plate-soft-2); color: var(--m-ink);',
-      ],
-      [
-        '[data-composer-card] button[aria-label^="选择模型"]',
-        'border-radius: 5px; border: 1px solid var(--m-ink-3); background: var(--m-surf);' +
-          'box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5); font-weight: 600;',
-      ],
-      ['{meter.track}', 'background: var(--m-slot); box-shadow: var(--m-slot-bevel);'],
-      ['{meter.fill}', 'background: linear-gradient(90deg, var(--m-go-2), var(--m-go-1));'],
-      [
-        '[data-composer-stat] {statpill.pill}',
-        'border: 1px solid var(--m-ink-3); background: var(--m-plate-soft);',
-      ],
-      [
-        '{goal.bar}, [data-testid="todo-panel"], {queue.panel}',
-        'border: 2px solid var(--m-ink); border-radius: 6px;' +
-          'background: linear-gradient(180deg, var(--m-surf-hi), var(--m-surf));' +
-          'box-shadow: var(--m-bevel), 0 2px 0 var(--m-ink-3); color: var(--m-ink);',
-      ],
-
-      /* In-conversation panels */
-      [
-        '[data-team-panel]',
-        'border: 1px dashed var(--m-ink-2); border-radius: var(--dsw-radius-lg); background: var(--m-plate-soft);',
-      ],
-      /* Deliverables: the changed-files card and the presented-files row */
-      [
-        `${tripleAttributes('[data-changed-files]')}, ${tripleAttributes('[data-presented-files-row]')}`,
-        'border: 2px solid var(--m-ink); border-radius: 6px; padding: 8px;' +
-          'background: linear-gradient(180deg, var(--m-surf-hi), var(--m-surf));' +
-          'box-shadow: var(--m-bevel), 0 2px 0 var(--m-ink-3);',
-      ],
-      [
-        `${tripleAttributes('[data-changed-files]')} li > button`,
-        'border: 1px solid var(--m-ink-2); border-radius: 5px; padding: 3px 8px;' +
-          'background: var(--m-plate-soft); color: var(--m-ink);',
-      ],
-      [
-        `@hover ${tripleAttributes('[data-changed-files]')} li > button:hover`,
-        'background: var(--m-plate-soft-2); border-color: var(--m-ink-2);',
-      ],
-      [
-        tripleAttributes('[data-presented-file]'),
-        'border: 1px solid var(--m-ink-2); border-radius: 5px; padding: 4px;' +
-          'background: var(--m-plate-soft); box-shadow: var(--m-bevel);',
-      ],
-      [
-        `@hover ${tripleAttributes('[data-presented-file]')}:hover`,
-        'background: var(--m-plate-soft-2); border-color: var(--m-ink-2);',
-      ],
-      [`${tripleAttributes('[data-presented-file]')} button`, 'border-radius: 4px;'],
-      [
-        `${tripleAttributes('[data-presented-files-row]')} > button[aria-expanded]`,
-        'border: 1px solid var(--m-ink-3); border-radius: 999px; background: var(--m-plate-soft);' +
-          'box-shadow: var(--m-bevel); color: var(--m-ink-soft); font-weight: 600;',
-      ],
-      [
-        '{approval.card}, {questions.card}, {planreview.card}',
-        'border: var(--m-frame); background: var(--m-surf); box-shadow: var(--m-bevel), var(--m-lip-shadow);',
-      ],
-
-      /* Menus, tooltips, toasts, dialogs */
-      [
-        '[data-menu-material]',
-        'border: var(--m-frame);' +
-          'box-shadow: var(--m-bevel), 0 3px 0 var(--m-ink-3), var(--dsw-elevation-prominent);',
-      ],
-      [
-        '[data-menu-material] button[role="menuitem"]:hover:not(:disabled):not([aria-disabled="true"]), [data-menu-material] button[role="menuitem"]:focus-visible:not(:disabled)',
-        'background: var(--m-plate-soft-2); box-shadow: inset 0 0 0 1px var(--m-ink-3);',
-      ],
-      [
-        '[data-menu-material] [data-menu-group-heading]',
-        'color: var(--m-brand); font-weight: 700; letter-spacing: 0.04em;',
-      ],
-      [
-        'span[role="tooltip"]',
-        'border: 1px solid color-mix(in srgb, var(--dsw-alias-tooltip-label) 28%, transparent); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);',
-      ],
-      [
-        '{toast.toast}',
-        'border: var(--m-frame); box-shadow: var(--m-bevel), 0 3px 0 var(--m-ink-3), var(--dsw-shadow-lv3);',
-      ],
-      [
-        '{dialog.dialog}',
-        'border: var(--m-frame); box-shadow: var(--m-bevel), 0 4px 0 var(--m-ink-3), var(--dsw-elevation-prominent);',
-      ],
-      [
-        '{dialog.header}',
-        'background: linear-gradient(180deg, var(--m-plate-1), var(--m-plate-2));' +
-          'color: var(--m-plate-ink); border-bottom: var(--m-fw) solid var(--m-ink);',
-      ],
-      ['{dialog.header} {dialog.close}', 'color: inherit;'],
-      ['{dialog.title}', 'font-weight: 700; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);'],
-      [
-        '[data-shortcut-modal="settings"]',
-        'border: var(--m-frame); box-shadow: var(--m-bevel), 0 4px 0 var(--m-ink-3), var(--dsw-elevation-prominent);',
-      ],
-      [
-        '[data-shortcut-modal="settings"] nav button[aria-current="true"]',
-        'background: linear-gradient(180deg, var(--m-plate-soft-2), var(--m-plate-soft));' +
-          'box-shadow: inset 3px 0 0 var(--m-brand); font-weight: 700;',
-      ],
-
-      /* Controls */
-      [
-        '{button.button}{button.primary}',
-        'background: linear-gradient(180deg, var(--m-plate-1), var(--m-plate-2));' +
-          'border: var(--m-frame); color: var(--m-plate-ink); font-weight: 700;' +
-          'box-shadow: var(--m-bevel), var(--m-lip-shadow);',
-      ],
-      ['@hover {button.button}{button.primary}:hover:not(:disabled)', 'filter: brightness(1.08);'],
-      [
-        '{button.button}{button.primary}:active:not(:disabled)',
-        'transform: translateY(calc(var(--m-lip) - 1px)); box-shadow: var(--m-bevel), 0 1px 0 var(--m-ink);',
-      ],
-      [
-        '{button.button}{button.outline}',
-        'border: var(--m-frame); background: linear-gradient(180deg, var(--m-surf-hi), var(--m-surf));' +
-          'box-shadow: var(--m-bevel), 0 2px 0 var(--m-ink-3);',
-      ],
-      [
-        '@hover {button.button}{button.ghost}:hover:not(:disabled), @hover {button.button}{button.toolbar}:hover:not(:disabled)',
-        'background: var(--m-plate-soft);',
-      ],
-      [
-        '{input.wrap}',
-        'border: 1px solid var(--m-ink-2); background: var(--m-slot); box-shadow: var(--m-slot-bevel);',
-      ],
-      [
-        '{input.wrap}:focus-within',
-        'border-color: var(--m-brand); box-shadow: var(--m-slot-bevel), 0 0 0 2px color-mix(in srgb, var(--m-brand) 22%, transparent);',
-      ],
-      ['button[role="switch"]', 'border: 1px solid var(--m-ink-2);'],
-      [
-        'button[role="switch"][aria-checked="true"]',
-        'background: linear-gradient(180deg, var(--m-plate-1), var(--m-plate-2));',
-      ],
-      ['{switch.thumb}', 'box-shadow: 0 1px 0 var(--m-ink-3);'],
-
-      /* Right sidebar */
-      [
-        '[data-sidebar-right-panel]:not([aria-hidden="true"])',
-        'border-left: var(--m-fw) solid var(--m-ink-2);',
-      ],
-      ['[data-dockkit-tab][aria-selected="true"]', 'color: var(--m-brand); font-weight: 700;'],
-    ]
-
-    /** Repeat every attribute selector in a template three times, so a rule
-     * built from stable hooks outranks a single-class rule from the client
-     * whatever the source order. */
-    function tripleAttributes(template) {
-      return template.replace(/\[[a-z-]+(?:="[^"]*")?\]/g, (selector) => selector.repeat(3))
-    }
-
-    /**
-     * Glass panels for the frame-wide backdrop. `blur` is false in the
-     * performance mode, where the panels are plain translucent fills.
-     * @param blur - whether the panels blur what is behind them.
-     * @returns skin rules.
-     */
-    function backdropRules(blur) {
-      const glass = blur
-        ? ' -webkit-backdrop-filter: blur(var(--m-blur)) saturate(1.12);' +
-          ' backdrop-filter: blur(var(--m-blur)) saturate(1.12);'
-        : ''
-      return [
-        [
-          tripleAttributes(
-            '[data-slot="root"], [data-slot="main"], [data-slot="main.conversation"], [data-slot="conversation.view"], [data-slot="conversation.session"], [data-slot="rightbar"]',
-          ),
-          'background: transparent;',
-        ],
-        [tripleAttributes('[data-slot="sidebar"]'), `background: var(--m-glass-sidebar);${glass}`],
-        ...(blur
-          ? [
-              [
-                `${tripleAttributes('[data-slot="sidebar"]')} > div`,
-                '-webkit-backdrop-filter: blur(var(--m-blur)) saturate(1.1);' +
-                  ' backdrop-filter: blur(var(--m-blur)) saturate(1.1);',
-              ],
-            ]
-          : []),
-        [
-          tripleAttributes('[data-conversation-scroll]'),
-          `background: var(--m-glass-flow);${glass}`,
-        ],
-        [
-          tripleAttributes('[data-composer-card]'),
-          `background: linear-gradient(180deg, var(--m-glass-card-hi), var(--m-glass-card));${glass}`,
-        ],
-        ['{conversation.header}', `background: var(--m-glass-header);${glass}`],
-        [
-          tripleAttributes('[data-sidebar-right-panel]:not([aria-hidden="true"])'),
-          `background: var(--m-glass-sidebar);${glass}`,
-        ],
-      ]
-    }
-
-    /** Classic window frames: the nine-slice frame art on dialogs and cards. */
-    const FRAME_RULES = [
-      [
-        `{dialog.dialog}, ${tripleAttributes('[data-shortcut-modal="settings"]')}`,
-        'border: 12px solid transparent;' +
-          'border-image: var(--m-frame-art) 6 / 12px / 0 round;' +
-          'border-radius: 0;' +
-          'box-shadow: 0 6px 0 var(--m-ink-3), var(--dsw-elevation-prominent);' +
-          'image-rendering: pixelated;',
-      ],
-      [
-        '{approval.card}, {questions.card}, {planreview.card}',
-        'border: 6px solid transparent;' +
-          'border-image: var(--m-frame-art) 6 / 6px / 0 round;' +
-          'border-radius: 0;' +
-          'image-rendering: pixelated;',
-      ],
-      [
-        '{dialog.header}',
-        'box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 rgba(0, 0, 0, 0.28);',
-      ],
-    ]
-
-    /** Physical press feedback and the warm gold highlight on the controls
-     * that send, switch and switch tabs. */
-    const PRESS_RULES = [
-      ['{composer.primary}:active:not(:disabled)', 'transform: translateY(1px);'],
-      ['{button.button}:active:not(:disabled)', 'transform: translateY(1px);'],
-      ['button[role="switch"]:active', 'transform: translateY(1px);'],
-      ['button[role="switch"]:active {switch.thumb}', 'transform: scale(0.9);'],
-      [
-        `${tripleAttributes('[data-conversation-tabs]')} button[role="tab"]:active`,
-        'transform: translateY(1px);',
-      ],
-      [
-        '@hover {composer.primary}:hover:not(:disabled), @hover {button.button}:hover:not(:disabled), @hover button[role="switch"]:hover, @hover [data-conversation-tabs] button[role="tab"]:hover',
-        'outline: 2px solid var(--m-gold); outline-offset: 1px;',
-      ],
-    ]
-
-    /** Room for the companions: the conversation keeps a gutter at its end so
-     * the last row never hides behind a standing sprite, and the composer
-     * sheds its corner ornament. */
-    const PET_RULES = [
-      [`${tripleAttributes('[data-slot="conversation.view"]')} > *`, 'padding-bottom: 124px;'],
-      [`${tripleAttributes('[data-composer-card]')}::before`, 'content: none;'],
-      // On the blank-session screen the workspace and preset chips sit right
-      // above the composer, so the composer takes a top band for the sprites.
-      ['{composer.hero}', 'padding-top: 66px;'],
-    ]
 
     /** Compose the whole skin sheet for one scene. `dropped`, when given,
      * collects the rule templates this page could not resolve. `options`
@@ -2609,6 +1072,24 @@ window.__ModuleLoader__.load({
           lines.push(`@media (hover: hover) { ${hover.join(', ')} { ${declarations} } }`)
         }
       }
+      // Only obscure scrolling text while the composer actually overlaps it.
+      if (options.backdrop) {
+        const seat = resolveSelector('{conversation.composerSeat}', classOf)
+        if (seat)
+          lines.push(
+            `${seat} { container: maple-seat / scroll-state; }`,
+            `@container maple-seat scroll-state(stuck: bottom) { ${seat}::before {` +
+              'content:"";position:absolute;inset:-24px 0 0;pointer-events:none;z-index:-1;' +
+              'background:linear-gradient(transparent,var(--m-surf) 28px,var(--m-surf));' +
+              '} }',
+          )
+      }
+      if (options.pets) {
+        const stack = resolveSelector('{conversation.composerStack}', classOf)
+        if (stack) lines.push(compactTaskCss(stack))
+      }
+      if (options.assistant) lines.push(assistantCss(options.assistantUrl))
+      if (options.blur !== false) lines.push(LOOT_CSS)
       return lines.join('\n')
     }
 
@@ -2691,8 +1172,7 @@ window.__ModuleLoader__.load({
           ` --m-scrim-edge: color-mix(in srgb, var(--m-scrim-ink) calc(var(--m-scrim) * 100%), transparent);` +
           ` --m-scrim-top: color-mix(in srgb, var(--m-scrim-ink) calc(var(--m-scrim) * 70%), transparent);` +
           ` --m-scrim-bottom: color-mix(in srgb, var(--m-scrim-ink) calc(var(--m-scrim) * 115%), transparent);` +
-          ` --m-wall-bright: var(--m-bright); --m-wall-sat: 1;` +
-          ` --m-particles: ${tile ? `url("${tile}")` : 'none'}; }`,
+          ` --m-wall-bright: var(--m-bright); --m-wall-sat: 1; }`,
         `body[data-ds-dark-theme] { --m-scrim-ink: #000000; --m-wall-bright: calc(var(--m-bright) * 0.62); --m-wall-sat: 0.9;` +
           ` --m-floor: ${night.flow}; --m-floor-soft: ${night.soft};` +
           ` --m-glass-sidebar: color-mix(in srgb, ${dark.sidebar} calc(var(--m-sidebar-alpha) * 100%), transparent); }`,
@@ -2704,7 +1184,7 @@ window.__ModuleLoader__.load({
         `body::before { content: ""; position: fixed; inset: -4%; z-index: -3; pointer-events: none;` +
           ` background: linear-gradient(180deg, var(--m-scrim-top) 0%, transparent 24%, transparent 62%, var(--m-scrim-bottom) 100%),` +
           ` radial-gradient(125% 100% at 50% 42%, transparent 48%, var(--m-scrim-edge) 100%),` +
-          ` var(--m-wallpaper, none) var(--m-wall-pos, center) / cover no-repeat;` +
+          ` var(--m-sky, none), var(--m-wallpaper, none) var(--m-wall-pos, center) / cover no-repeat;` +
           ` filter: saturate(var(--m-wall-sat)) brightness(var(--m-wall-bright));` +
           ` transform: translate3d(var(--m-px, 0px), var(--m-py, 0px), 0); scale: var(--m-zoom);` +
           ` will-change: transform, scale; }`,
@@ -2716,17 +1196,7 @@ window.__ModuleLoader__.load({
         )
       }
       if (state.particles && !state.lite && tile) {
-        lines.push(
-          '@media (prefers-reduced-motion: no-preference) {' +
-            ' html::before { content: ""; position: fixed; inset: -320px; z-index: -2; pointer-events: none;' +
-            ' background: var(--m-particles) 0 0 / 320px 320px repeat; opacity: 0.8;' +
-            ' animation: maple-drift 48s linear infinite; will-change: transform; }' +
-            ' body::after { content: ""; position: fixed; inset: -520px; z-index: -1; pointer-events: none;' +
-            ' background: var(--m-particles) 0 0 / 520px 520px repeat; opacity: 0.5;' +
-            ' animation: maple-drift-near 30s linear infinite; will-change: transform; } }',
-          '@keyframes maple-drift { to { transform: translate3d(-320px, 320px, 0); } }',
-          '@keyframes maple-drift-near { to { transform: translate3d(-520px, 520px, 0); } }',
-        )
+        lines.push(atmosphereCss(scene.id, tile))
       }
       return lines.join('\n')
     }
@@ -2737,6 +1207,46 @@ window.__ModuleLoader__.load({
 
     const en = {
       'settings.nav': 'Maple Story Theme',
+      'settings.wardrobe.title': 'Maple wardrobe',
+      'settings.wardrobe.scenes': 'Scenes',
+      'settings.wardrobe.party': 'Party',
+      'settings.wardrobe.interface': 'Interface',
+      'settings.wardrobe.backdrop': 'Backdrop',
+      'settings.wardrobe.gallery': 'Gallery',
+      'departure.here': 'Current stop',
+      'departure.next': 'Next destination',
+      'departure.prev': 'Previous destination',
+      'departure.travel': 'Go',
+      'departure.preview': 'Preview',
+      'departure.return': 'Back',
+      'departure.route': 'Town guide',
+      'settings.wardrobe.outfits': 'Outfits',
+      'settings.wardrobe.all': 'All',
+      'settings.wardrobe.favorites': 'Favorites',
+      'settings.wardrobe.recent': 'Recent',
+      'settings.wardrobe.filter': 'Show',
+      'settings.wardrobe.shuffle': '⚄ Random party & scene',
+      'settings.wardrobe.undo': 'Undo',
+      'settings.wardrobe.name': 'Outfit name',
+      'settings.wardrobe.save': 'Save current',
+      'settings.wardrobe.apply': 'Equip',
+      'settings.wardrobe.remove': 'Delete',
+      'settings.wardrobe.confirm': 'Confirm deletion',
+      'settings.wardrobe.backup': 'Export JSON',
+      'settings.wardrobe.import': 'Import as outfit',
+      'settings.wardrobe.json':
+        'Paste an outfit here. JSON contains settings and local asset references only.',
+      'settings.wardrobe.invalid': 'Invalid outfit or unsupported asset.',
+      'settings.wardrobe.duplicate': 'Name in use. Choose another name.',
+      'settings.wardrobe.full': '24 outfits saved. Remove one first.',
+      'settings.wardrobe.saved': 'Outfit saved',
+      'settings.wardrobe.temporary': 'Storage unavailable. Changes are temporary.',
+      'settings.wardrobe.exported': 'Copy the JSON below to keep a backup.',
+      'settings.wardrobe.reset': 'Reset section',
+      'settings.wardrobe.preview': 'Preview',
+      'settings.wardrobe.current': 'Equipped',
+      'settings.wardrobe.light': 'Preview lighting',
+      'settings.wardrobe.open': 'Open gallery',
       'settings.title': 'Maple Story Theme',
       'settings.description':
         'A Maple Story theme for the DSH Web client. Eleven scene presets — six wallpapers and five classic towns — each bring a backdrop from your collection, a matching palette and a matching component style, so one click restyles the whole page. Light, dark, or system still follows Appearance.',
@@ -2771,7 +1281,7 @@ window.__ModuleLoader__.load({
       'settings.sceneStyle.ellinia': 'Scoop · airy',
       'settings.sceneStyle.blackmage': 'Notch · hairline',
       'settings.sceneStyle.kerning': 'Round · neon rim',
-      'settings.sceneStyle.elnath': 'Round · frost',
+      'settings.sceneStyle.elnath': 'Crystal · frost',
       'settings.sceneStyle.sakura': 'Round · soft',
       'settings.sceneStyle.town-henesys': 'Round · timber',
       'settings.sceneStyle.town-ellinia': 'Scoop · moss',
@@ -2809,7 +1319,8 @@ window.__ModuleLoader__.load({
       'settings.breathe': 'Slow breathing zoom',
       'settings.breatheHint': 'The backdrop swells and settles over about forty seconds.',
       'settings.particles': 'Falling particles',
-      'settings.particlesHint': 'Leaves, snow, petals or sparks, matching the scene.',
+      'settings.particlesHint':
+        'Scene lighting and motion: auroras, snowfall, leaves or fireflies.',
       'settings.lite': 'Performance mode',
       'settings.liteHint':
         'Turns off the live blur, parallax and particles. Panels stay translucent.',
@@ -2832,14 +1343,13 @@ window.__ModuleLoader__.load({
       'settings.hud': 'HP / EXP status bars',
       'settings.hudHint':
         'Context left under the composer, plus the session ledger: level, turns and steps, tokens spent and the cached share.',
-      'settings.pets': 'Companions on the composer',
-      'settings.petsHint':
-        'The hero stands on the composer; chosen monsters patrol its edge and react while you chat.',
-      'settings.avatar': 'Hero beside your messages',
-      'settings.avatarHint': 'Shows the chosen hero sprite next to each message you send.',
+      'settings.pets': 'Draggable pets',
+      'settings.petsHint': 'Drag pets anywhere. Double-click a pet to return it to the composer.',
+      'settings.avatar': 'My portrait',
+      'settings.avatarHint': 'Show my portrait beside sent messages.',
       'settings.collection': 'Local collection',
       'settings.collectionHint':
-        'Pick a sprite for the hero or for a pet slot. Sprites and maps are read from ~/MapleStory_Collection and stay on this machine.',
+        'Pick a slot, then choose a sprite. Portraits and pets are independent.',
       'settings.collectionBackdropHint':
         'Pick a map or wallpaper. It applies to the page at once; the preview shows the glass, scrim and colors.',
       'settings.collectionMissing': 'Collection not found at ~/MapleStory_Collection.',
@@ -2865,7 +1375,13 @@ window.__ModuleLoader__.load({
       'settings.search': 'Search the collection',
       'settings.searchEmpty': 'Nothing matches that search.',
       'settings.slot': 'Assign to',
-      'settings.slot.hero': 'Hero',
+      'settings.slot.hero': 'Me',
+      'settings.slot.assistant': 'Assistant',
+      'settings.slot.pet': 'Pet',
+      'settings.assistant': 'Assistant portrait',
+      'settings.assistantHint': 'Show a portrait beside assistant replies.',
+      'settings.homePets': 'Return pets to composer',
+      'settings.dragPet': 'Drag to move · Double-click to return',
       'settings.slot.m0': 'Pet 1',
       'settings.slot.m1': 'Pet 2',
       'settings.slot.none': 'None',
@@ -2899,6 +1415,8 @@ window.__ModuleLoader__.load({
       'hud.hp': 'HP',
       'hud.exp': 'EXP',
       'hud.unknown': '—',
+      'hud.levelUp': '✦ LEVEL UP!  Lv.{level}',
+      'hud.low': 'Context left: {percent}%',
       'hud.level': 'Lv.{level}',
       'hud.turnStep': 'Turn {turns} · Step {steps}',
       'hud.tokenTotal': '{value} tok',
@@ -2925,12 +1443,51 @@ window.__ModuleLoader__.load({
       'hud.contextTools': 'Tool definitions',
       'hud.contextMessages': 'Messages',
       'hud.contextUnknown': 'The composition is not reported yet',
-      'pet.hero': 'Hero companion',
+      'pet.hero': 'Main pet',
       'pet.monster': 'Pet',
     }
 
     const zh = {
       'settings.nav': '冒险岛主题',
+      'settings.wardrobe.title': '冒险岛 · 装扮中心',
+      'settings.wardrobe.scenes': '场景',
+      'settings.wardrobe.party': '角色与伙伴',
+      'settings.wardrobe.interface': '界面',
+      'settings.wardrobe.backdrop': '背景与玻璃',
+      'settings.wardrobe.gallery': '素材库',
+      'departure.here': '当前地点',
+      'departure.next': '下一站',
+      'departure.prev': '上一站',
+      'departure.travel': '前往',
+      'departure.preview': '预览地点',
+      'departure.return': '返回',
+      'departure.route': '城镇路牌',
+      'settings.wardrobe.outfits': '我的方案',
+      'settings.wardrobe.all': '全部',
+      'settings.wardrobe.favorites': '收藏',
+      'settings.wardrobe.recent': '最近使用',
+      'settings.wardrobe.filter': '筛选',
+      'settings.wardrobe.shuffle': '⚄ 随机搭配',
+      'settings.wardrobe.undo': '撤销搭配',
+      'settings.wardrobe.name': '输入方案名',
+      'settings.wardrobe.save': '保存当前装扮',
+      'settings.wardrobe.apply': '应用',
+      'settings.wardrobe.remove': '删除',
+      'settings.wardrobe.confirm': '确认删除',
+      'settings.wardrobe.backup': '导出 JSON',
+      'settings.wardrobe.import': '导入为新方案',
+      'settings.wardrobe.json': '在此粘贴方案。JSON 只包含设置和本地素材引用，不含图片。',
+      'settings.wardrobe.invalid': '方案格式不正确，或包含不支持的素材。',
+      'settings.wardrobe.duplicate': '同名方案已存在，请换个名称。',
+      'settings.wardrobe.full': '已保存 24 套，请先删除一套。',
+      'settings.wardrobe.saved': '方案已保存',
+      'settings.wardrobe.temporary': '本地存储不可用，修改仅本次有效。',
+      'settings.wardrobe.exported': '复制下方 JSON 即可备份。',
+      'settings.wardrobe.reset': '重置本页',
+      'settings.wardrobe.preview': '试穿预览',
+      'settings.wardrobe.current': '当前场景',
+      'settings.wardrobe.light': '预览光照',
+      'settings.wardrobe.open': '前往素材库',
       'settings.title': '冒险岛主题',
       'settings.description':
         '为 DSH Web 客户端准备的冒险岛主题。十一套场景预设（六套壁纸、五座经典主城）各自带一张本地背景、配套配色与组件样式，切一套就换整个界面；明暗仍跟随「通用 → 外观」。',
@@ -2965,7 +1522,7 @@ window.__ModuleLoader__.load({
       'settings.sceneStyle.ellinia': '叶形切角 · 轻盈',
       'settings.sceneStyle.blackmage': '锐角 · 细金线',
       'settings.sceneStyle.kerning': '圆角 · 霓虹冷光',
-      'settings.sceneStyle.elnath': '圆角 · 霜面',
+      'settings.sceneStyle.elnath': '晶面 · 冰霜',
       'settings.sceneStyle.sakura': '大圆角 · 柔雾',
       'settings.sceneStyle.town-henesys': '圆角 · 木纹',
       'settings.sceneStyle.town-ellinia': '叶形切角 · 苔色',
@@ -3000,7 +1557,7 @@ window.__ModuleLoader__.load({
       'settings.breathe': '缓慢呼吸缩放',
       'settings.breatheHint': '背景大约每四十秒起伏一次。',
       'settings.particles': '飘落粒子',
-      'settings.particlesHint': '按场景飘落枫叶、雪花、花瓣或光点。',
+      'settings.particlesHint': '随场景呈现极光与飘雪、林间光束与萤火，或暖阳与落叶。',
       'settings.lite': '性能模式',
       'settings.liteHint': '关闭实时模糊、视差和粒子，面板仍保持半透明。',
       'settings.derived': '从这张背景取出的颜色',
@@ -3017,14 +1574,13 @@ window.__ModuleLoader__.load({
       'settings.frames': '经典窗口边框',
       'settings.framesHint': '给对话框、卡片和本页套上游戏窗口的边框；需要开启深度组件皮肤。',
       'settings.hud': 'HP / EXP 状态槽',
-      'settings.hudHint': 'HP 是上下文剩余，EXP 是会话轮数；点开各自弹出详情卡片。',
-      'settings.pets': '输入框上的陪伴精灵',
-      'settings.petsHint': '英雄站在输入框上，选中的怪物沿边框巡逻，并在对话时做出反应。',
-      'settings.avatar': '英雄作为消息头像',
-      'settings.avatarHint': '在你自己发出的每条消息旁显示选中的英雄精灵。',
+      'settings.hudHint': 'HP 表示剩余上下文，等级对应轮数，EXP 随本轮步数增长。点击查看详情。',
+      'settings.pets': '可拖动宠物',
+      'settings.petsHint': '拖动宠物到任意位置，双击单只宠物归位。',
+      'settings.avatar': '我的头像',
+      'settings.avatarHint': '在我发送的消息右侧显示我的形象。',
       'settings.collection': '本地素材库',
-      'settings.collectionHint':
-        '为英雄或宠物槽位挑选精灵。精灵与地图从 ~/MapleStory_Collection 读取，仅保留在本机。',
+      'settings.collectionHint': '先选择我的形象、助手形象或宠物，再点选素材，互不影响。',
       'settings.collectionBackdropHint':
         '选择地图或壁纸，会立即应用到页面；右侧预览显示玻璃、遮罩和色调。',
       'settings.collectionMissing': '未找到 ~/MapleStory_Collection。',
@@ -3050,7 +1606,13 @@ window.__ModuleLoader__.load({
       'settings.search': '搜索素材',
       'settings.searchEmpty': '没有匹配的素材。',
       'settings.slot': '分配到',
-      'settings.slot.hero': '英雄',
+      'settings.slot.hero': '我的形象',
+      'settings.slot.assistant': '助手形象',
+      'settings.slot.pet': '主宠物',
+      'settings.assistant': '助手头像',
+      'settings.assistantHint': '在助手回复左侧显示独立形象。',
+      'settings.homePets': '宠物归位',
+      'settings.dragPet': '拖动可移动 · 双击归位',
       'settings.slot.m0': '宠物 1',
       'settings.slot.m1': '宠物 2',
       'settings.slot.none': '无',
@@ -3082,6 +1644,8 @@ window.__ModuleLoader__.load({
       'hud.hp': 'HP',
       'hud.exp': 'EXP',
       'hud.unknown': '—',
+      'hud.levelUp': '✦ LEVEL UP!  Lv.{level}',
+      'hud.low': '上下文剩余 {percent}%',
       'hud.level': 'Lv.{level}',
       'hud.turnStep': '{turns} 轮 · {steps} 步',
       'hud.tokenTotal': '{value} tok',
@@ -3107,7 +1671,7 @@ window.__ModuleLoader__.load({
       'hud.contextTools': '工具定义',
       'hud.contextMessages': '对话消息',
       'hud.contextUnknown': '尚未报告上下文构成',
-      'pet.hero': '英雄伙伴',
+      'pet.hero': '主宠物',
       'pet.monster': '宠物',
     }
 
@@ -3126,6 +1690,9 @@ window.__ModuleLoader__.load({
       'skin',
       'mascot',
       'mascotAsset',
+      'assistantAsset',
+      'petAsset',
+      'assistant',
       'sceneryAsset',
       'wallpaperLinked',
       'theme',
@@ -3153,6 +1720,9 @@ window.__ModuleLoader__.load({
       skin: true,
       mascot: 'orange-mushroom',
       mascotAsset: null,
+      assistantAsset: null,
+      petAsset: null,
+      assistant: true,
       sceneryAsset: SCENE_FALLBACK.wallpaper,
       wallpaperLinked: true,
       theme: SCENE_FALLBACK.id,
@@ -3184,66 +1754,78 @@ window.__ModuleLoader__.load({
       try {
         const raw = storage.getItem(STORAGE_KEY)
         if (typeof raw !== 'string' || raw === '') return fallback()
-        const parsed = JSON.parse(raw)
-        if (!parsed || typeof parsed !== 'object') return fallback()
-        const flag = (key) => (typeof parsed[key] === 'boolean' ? parsed[key] : DEFAULT_STATE[key])
-        const number = (key, low, high) => {
-          const value = parsed[key]
-          return typeof value === 'number' && Number.isFinite(value)
-            ? Math.max(low, Math.min(high, value))
-            : DEFAULT_STATE[key]
-        }
-        const asset = (value) => (typeof value === 'string' && value !== '' ? value : null)
-        const theme =
-          typeof parsed.theme === 'string' && Object.hasOwn(SCENE_BY_ID, parsed.theme)
-            ? parsed.theme
-            : DEFAULT_STATE.theme
-        const scenery =
-          parsed.sceneryAsset === undefined
-            ? DEFAULT_STATE.sceneryAsset
-            : asset(parsed.sceneryAsset)
-        // Older snapshots predate `wallpaperLinked`: treat a backdrop that is a
-        // preset wallpaper (or no backdrop at all) as linked, anything else as a
-        // deliberate custom choice.
-        const linked =
-          typeof parsed.wallpaperLinked === 'boolean'
-            ? parsed.wallpaperLinked
-            : scenery === null || ALL_SCENES.some((scene) => scene.wallpaper === scenery)
-        return {
-          enabled: flag('enabled'),
-          artwork: flag('artwork'),
-          pixel: flag('pixel'),
-          skin: flag('skin'),
-          mascot:
-            typeof parsed.mascot === 'string' && Object.hasOwn(CAST_BY_ID, parsed.mascot)
-              ? parsed.mascot
-              : DEFAULT_STATE.mascot,
-          mascotAsset: asset(parsed.mascotAsset),
-          sceneryAsset: scenery,
-          wallpaperLinked: linked,
-          theme,
-          backdrop: BACKDROPS.includes(parsed.backdrop) ? parsed.backdrop : DEFAULT_STATE.backdrop,
-          blur: number('blur', 0, 32),
-          // 0.78 was the first shipped default; a snapshot that still holds
-          // it never chose it, so it moves with the default.
-          glass: parsed.glass === 0.78 ? DEFAULT_STATE.glass : number('glass', 0.45, 0.95),
-          scrim: number('scrim', 0, 0.8),
-          bright: number('bright', 0.4, 1.1),
-          parallax: flag('parallax'),
-          breathe: flag('breathe'),
-          particles: flag('particles'),
-          lite: flag('lite'),
-          paletteFollow: flag('paletteFollow'),
-          frames: flag('frames'),
-          hud: flag('hud'),
-          pets: flag('pets'),
-          monsters: [0, 1].map((index) =>
-            asset(Array.isArray(parsed.monsters) ? parsed.monsters[index] : null),
-          ),
-          avatar: flag('avatar'),
-        }
+        return normalizeState(JSON.parse(raw), true)
       } catch {
         return fallback()
+      }
+    }
+    function normalizeState(parsed, legacy = false) {
+      if (!parsed || typeof parsed !== 'object') return { ...DEFAULT_STATE }
+      const flag = (key) => (typeof parsed[key] === 'boolean' ? parsed[key] : DEFAULT_STATE[key])
+      const number = (key, low, high) => {
+        const value = parsed[key]
+        return typeof value === 'number' && Number.isFinite(value)
+          ? Math.max(low, Math.min(high, value))
+          : DEFAULT_STATE[key]
+      }
+      const asset = (value) =>
+        typeof value === 'string' && value !== '' && !SEQUEL_ASSET.test(value) ? value : null
+      const theme =
+        typeof parsed.theme === 'string' && Object.hasOwn(SCENE_BY_ID, parsed.theme)
+          ? parsed.theme
+          : DEFAULT_STATE.theme
+      const retired =
+        typeof parsed.sceneryAsset === 'string' && SEQUEL_ASSET.test(parsed.sceneryAsset)
+      const scenery = retired
+        ? SCENE_BY_ID[theme].wallpaper
+        : parsed.sceneryAsset === undefined
+          ? DEFAULT_STATE.sceneryAsset
+          : asset(parsed.sceneryAsset)
+      // Older snapshots predate `wallpaperLinked`: treat a backdrop that is a
+      // preset wallpaper (or no backdrop at all) as linked, anything else as a
+      // deliberate custom choice.
+      const linked =
+        typeof parsed.wallpaperLinked === 'boolean'
+          ? parsed.wallpaperLinked
+          : scenery === null || ALL_SCENES.some((scene) => scene.wallpaper === scenery)
+      return {
+        enabled: flag('enabled'),
+        artwork: flag('artwork'),
+        pixel: flag('pixel'),
+        skin: flag('skin'),
+        mascot:
+          typeof parsed.mascot === 'string' && Object.hasOwn(CAST_BY_ID, parsed.mascot)
+            ? parsed.mascot
+            : DEFAULT_STATE.mascot,
+        mascotAsset: asset(parsed.mascotAsset),
+        assistantAsset: asset(parsed.assistantAsset),
+        petAsset: asset(parsed.petAsset),
+        assistant: flag('assistant'),
+        sceneryAsset: scenery,
+        wallpaperLinked: retired || linked,
+        theme,
+        backdrop: BACKDROPS.includes(parsed.backdrop) ? parsed.backdrop : DEFAULT_STATE.backdrop,
+        blur: number('blur', 0, 32),
+        // 0.78 was the first shipped default; a snapshot that still holds
+        // it never chose it, so it moves with the default.
+        glass:
+          legacy && parsed.glass === 0.78 && !parsed.glassChosen
+            ? DEFAULT_STATE.glass
+            : number('glass', 0.45, 0.95),
+        scrim: number('scrim', 0, 0.8),
+        bright: number('bright', 0.4, 1.1),
+        parallax: flag('parallax'),
+        breathe: flag('breathe'),
+        particles: flag('particles'),
+        lite: flag('lite'),
+        paletteFollow: flag('paletteFollow'),
+        frames: flag('frames'),
+        hud: flag('hud'),
+        pets: flag('pets'),
+        monsters: [0, 1].map((index) =>
+          asset(Array.isArray(parsed.monsters) ? parsed.monsters[index] : null),
+        ),
+        avatar: flag('avatar'),
       }
     }
 
@@ -3253,6 +1835,7 @@ window.__ModuleLoader__.load({
       try {
         const snapshot = {}
         for (const key of PERSISTED_KEYS) snapshot[key] = state[key]
+        if (snapshot.glass === 0.78) snapshot.glassChosen = true
         storage.setItem(STORAGE_KEY, JSON.stringify(snapshot))
       } catch {
         // Private mode or a full quota: the palette still applies for this page.
@@ -3355,7 +1938,15 @@ window.__ModuleLoader__.load({
           setCollection({
             status: 'ready',
             available: true,
-            categories: manifest.categories,
+            // Older hosts can still serve an unfiltered manifest during an upgrade.
+            categories: manifest.categories
+              .map((category) => ({
+                ...category,
+                items: category.items.filter(
+                  (item) => !SEQUEL_ASSET.test(item.id) && !SEQUEL_ASSET.test(item.full),
+                ),
+              }))
+              .filter((category) => category.items.length),
             root,
             error: undefined,
           })
@@ -3373,11 +1964,24 @@ window.__ModuleLoader__.load({
 
     const assetCache = new Map()
     const assetListeners = new Set()
-    let assetRevision = 0
-
-    function notifyAssets() {
-      assetRevision += 1
-      for (const listener of assetListeners) listener()
+    const watchers = keyedListeners(pruneAssets)
+    function pruneAssets() {
+      const state = store.get()
+      trimAssets(
+        assetCache,
+        (path) =>
+          watchers.has(path) ||
+          path === state.sceneryAsset ||
+          path === state.mascotAsset ||
+          path === state.assistantAsset ||
+          path === state.petAsset ||
+          state.monsters.includes(path),
+      )
+    }
+    function notifyAssets(path) {
+      watchers.emit(path)
+      for (const listener of assetListeners) listener(path)
+      pruneAssets()
     }
 
     function subscribeAssets(listener) {
@@ -3399,35 +2003,44 @@ window.__ModuleLoader__.load({
     function ensureAsset(path) {
       if (typeof path !== 'string' || path === '' || assetCache.has(path)) return
       if (typeof fetch !== 'function') return
-      assetCache.set(path, { status: 'loading' })
-      fetch(`${ASSET_ROUTE}?path=${encodeURIComponent(path)}`, { credentials: 'same-origin' })
+      const pending = { status: 'loading', controller: new AbortController() }
+      assetCache.set(path, pending)
+      fetch(`${ASSET_ROUTE}?path=${encodeURIComponent(path)}`, {
+        credentials: 'same-origin',
+        signal: pending.controller.signal,
+      })
         .then((response) => {
           if (!response.ok) throw new Error(`HTTP ${response.status}`)
           return response.blob()
         })
         .then(blobDataUrl)
         .then((url) => {
+          if (assetCache.get(path) !== pending) return
           assetCache.set(path, { status: 'ready', url })
-          notifyAssets()
+          notifyAssets(path)
         })
         .catch((error) => {
+          if (assetCache.get(path) !== pending) return
           assetCache.set(path, { status: 'error', error: describeError(error) })
-          notifyAssets()
+          notifyAssets(path)
         })
     }
 
     /** Drop one cached entry and fetch it again. */
     function retryAsset(path) {
       if (typeof path !== 'string' || path === '') return
+      assetCache.get(path)?.controller?.abort()
       assetCache.delete(path)
+      analysisCache.delete(path)
+      displayCache.delete(path)
       ensureAsset(path)
-      notifyAssets()
+      notifyAssets(path)
     }
 
     /** Seed one ready asset for render tests (no network). */
     function seedAsset(path, url) {
       assetCache.set(path, { status: 'ready', url })
-      notifyAssets()
+      notifyAssets(path)
     }
 
     /** The scene package the current preference points at. */
@@ -3471,12 +2084,9 @@ window.__ModuleLoader__.load({
     }
 
     function useAsset(path) {
-      React.useSyncExternalStore(
-        subscribeAssets,
-        () => assetRevision,
-        () => assetRevision,
-      )
-      const entry = typeof path === 'string' && path !== '' ? assetCache.get(path) : undefined
+      const subscribe = React.useCallback((listener) => watchers.subscribe(path, listener), [path])
+      const snapshot = () => assetCache.get(path)
+      const entry = React.useSyncExternalStore(subscribe, snapshot, snapshot)
       React.useEffect(() => {
         ensureAsset(path)
       }, [path])
@@ -3490,6 +2100,8 @@ window.__ModuleLoader__.load({
       if (asset?.status === 'ready') {
         return h('img', {
           src: asset.url,
+          loading: 'lazy',
+          decoding: 'async',
           alt,
           draggable: false,
           style: {
@@ -3651,7 +2263,7 @@ window.__ModuleLoader__.load({
      * limit is 2 MB of characters), so larger pictures are re-encoded. */
     const BACKDROP_URL_CHARS = 1_500_000
 
-    const displayCache = new Map()
+    const displayCache = boundedMap(3)
 
     /**
      * A paint-sized copy of one backdrop. A multi-megabyte data URL is
@@ -3738,7 +2350,7 @@ window.__ModuleLoader__.load({
       })
     }
 
-    const analysisCache = new Map()
+    const analysisCache = boundedMap(48)
 
     /** Analyze one backdrop once; a failed analysis is not cached. */
     function analyzeBackdrop(path, url) {
@@ -3805,6 +2417,13 @@ window.__ModuleLoader__.load({
       leaf: ['#F2A24A', '#E2572B', '#F6C445', '#C8432B'],
       star: ['#FFE9A8', '#FFC24A', '#FFF6D8'],
       snow: ['#FFFFFF', '#E8F6FF'],
+      moon: ['#FFE1A5', '#C6B8EE'],
+      bolt: ['#50DBEA', '#F38CB3'],
+      flame: ['#FFEFA6', '#FFB055'],
+      house: ['#F3CD6D', '#ADD764'],
+      sprout: ['#BEF58F', '#99DBDA'],
+      clock: ['#80DACF', '#E5BD75'],
+      block: ['#F9D458', '#FA806E', '#71C6F3'],
       petal: ['#FFC2D4', '#FF9EBB', '#FFE1EA'],
       spark: ['#3FD8DC', '#FF6FA8', '#FFE36B'],
     })
@@ -3812,10 +2431,64 @@ window.__ModuleLoader__.load({
     /** Draw one particle shape at the origin of the current transform. */
     function drawParticle(context, kind, size, color) {
       context.fillStyle = color
-      if (kind === 'snow') {
+      if (kind === 'flame' || kind === 'sprout') {
+        const halo = context.createRadialGradient(0, 0, 0, 0, 0, size)
+        halo.addColorStop(0, '#fffde6')
+        halo.addColorStop(0.16, color)
+        halo.addColorStop(0.38, `${color}66`)
+        halo.addColorStop(1, `${color}00`)
+        context.fillStyle = halo
+        context.fillRect(-size, -size, size * 2, size * 2)
+        return
+      }
+      if (kind === 'bolt' || kind === 'block') {
+        const rain = kind === 'bolt'
+        context.fillRect(-size * 0.2, 0, rain ? 1 : size * 0.48, size * (rain ? 1.24 : 0.48))
+        return
+      }
+      if (kind === 'leaf' || kind === 'house') {
         context.beginPath()
-        context.arc(0, 0, size * 0.32, 0, Math.PI * 2)
+        context.moveTo(0, -size * 0.57)
+        for (const [x, y] of [
+          [0.13, -0.24],
+          [0.36, -0.36],
+          [0.3, -0.06],
+          [0.54, -0.04],
+          [0.17, 0.26],
+          [0.22, 0.39],
+          [0.03, 0.32],
+          [0, 0.59],
+          [-0.05, 0.32],
+          [-0.24, 0.39],
+          [-0.18, 0.26],
+          [-0.55, -0.04],
+          [-0.3, -0.06],
+          [-0.37, -0.36],
+          [-0.13, -0.24],
+        ])
+          context.lineTo(x * size, y * size)
         context.fill()
+        return
+      }
+      if (kind === 'snow') {
+        if (size < 13) {
+          context.beginPath()
+          context.arc(0, 0, size * 0.23, 0, Math.PI * 2)
+          context.fill()
+          return
+        }
+        context.strokeStyle = color
+        context.lineWidth = 1.4
+        for (let arm = 0; arm < 6; arm++) {
+          context.rotate(Math.PI / 3)
+          context.beginPath()
+          context.moveTo(0, 0)
+          context.lineTo(0, size * 0.44)
+          context.moveTo(-2, size * 0.2)
+          context.lineTo(0, size * 0.31)
+          context.lineTo(2, size * 0.2)
+          context.stroke()
+        }
         return
       }
       if (kind === 'petal') {
@@ -3824,8 +2497,8 @@ window.__ModuleLoader__.load({
         context.fill()
         return
       }
-      const points = kind === 'spark' ? 4 : kind === 'star' ? 4 : 5
-      const inner = kind === 'leaf' ? 0.42 : 0.3
+      const points = kind === 'clock' ? 8 : 4
+      const inner = 0.3
       context.beginPath()
       for (let step = 0; step < points * 2; step += 1) {
         const radius = step % 2 === 0 ? size * 0.6 : size * 0.6 * inner
@@ -3858,7 +2531,7 @@ window.__ModuleLoader__.load({
         const x = random() * 320
         const y = random() * 320
         const size = 6 + random() * 10
-        const angle = random() * Math.PI * 2
+        const angle = kind === 'bolt' ? -Math.PI / 4 : random() * Math.PI * 2
         const color = colors[Math.floor(random() * colors.length)]
         context.globalAlpha = 0.5 + random() * 0.4
         // Every particle is drawn at its wrapped positions so the sheet tiles.
@@ -4427,7 +3100,7 @@ window.__ModuleLoader__.load({
       )
     }
 
-    /** Selected cast member replacing the sidebar logo; the owner supplies the edge. */
+    /** The sidebar keeps its own mark regardless of the equipped portrait. */
     function SidebarBrandMark({ size }) {
       const edge = typeof size === 'number' && size > 0 ? size : 28
       return h(
@@ -4442,89 +3115,166 @@ window.__ModuleLoader__.load({
           },
           'data-maple-artwork': 'brand',
         },
-        h(MascotView, { size: edge }),
+        h('span', { 'aria-hidden': true, style: { fontSize: edge * 0.9, lineHeight: 1 } }, '🍁'),
       )
     }
 
-    /** Blank-home backdrop: the selected collection map, painted below the
-     * conversation content in the same isolated stacking context as the
-     * shipped frame layer. The wrapper is layout-neutral (`display: contents`). */
-    function SceneryFrame({ hero, children }) {
+    function Departure({ scene, state, t }) {
+      const [choice, choose] = React.useState(null)
+      const destination = SCENE_BY_ID[choice] ?? scene
+      const index = ALL_SCENES.indexOf(destination)
+      const move = (delta) =>
+        choose(ALL_SCENES[(index + delta + ALL_SCENES.length) % ALL_SCENES.length].id)
+      const preview = destination.id !== scene.id
+      const title = t(`settings.theme.${destination.id}`)
+      const arrow = (delta, key, glyph) =>
+        h(
+          'button',
+          { type: 'button', 'aria-label': t(`departure.${key}`), onClick: () => move(delta) },
+          glyph,
+        )
+      const pet = (slot) =>
+        state.pets && state.monsters[slot]
+          ? h(AssetImage, { path: state.monsters[slot], size: 28, alt: '' })
+          : null
+      return h(
+        'div',
+        { 'data-maple-departure': destination.id },
+        h('style', null, DEPARTURE_CSS),
+        h(
+          'div',
+          { className: 'm-route', role: 'group', 'aria-label': t('departure.route') },
+          h(
+            'div',
+            { className: 'm-party', 'aria-hidden': true },
+            pet(0),
+            h(MascotView, { size: 48 }),
+            pet(1),
+          ),
+          h(
+            'div',
+            { className: 'm-place', 'aria-live': 'polite', 'aria-atomic': true },
+            h(
+              'small',
+              null,
+              t(preview ? 'departure.preview' : 'departure.here'),
+              ' · ',
+              String(index + 1).padStart(2, '0'),
+              ' / ',
+              ALL_SCENES.length,
+            ),
+            h('strong', null, title),
+          ),
+          h(
+            'div',
+            { className: 'm-arrows' },
+            arrow(-1, 'prev', '‹'),
+            arrow(1, 'next', '›'),
+            preview
+              ? h('button', { type: 'button', onClick: () => choose(null) }, t('departure.return'))
+              : null,
+            preview
+              ? h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'm-go',
+                    onClick: () => {
+                      selectScene(destination.id)
+                      choose(null)
+                    },
+                  },
+                  t('departure.travel'),
+                )
+              : null,
+          ),
+        ),
+      )
+    }
+
+    // Keep the owner subtree at one React position across wallpaper loads and first send.
+    function SceneryFrame({ hero, children, t }) {
       const state = useMapleState()
       const scene = SCENE_BY_ID[state.theme] ?? SCENE_FALLBACK
-      const enabled = state.backdrop === 'hero' && hero === true
+      const enabled = state.enabled && state.backdrop === 'hero' && hero === true
+      const welcome = hero === true && state.enabled && state.skin && state.artwork
       const asset = useAsset(enabled ? state.sceneryAsset : undefined)
       const show = enabled && typeof state.sceneryAsset === 'string' && asset?.status === 'ready'
-      if (!show) {
-        // Layout-neutral while inactive.
-        return h('div', { style: { display: 'contents' } }, children)
-      }
       const frame = scene.frame
       const [top, fadeIn, fadeOut, bottom] = frame.wash
       return h(
         'div',
         {
-          'data-maple-scene': scene.id,
-          style: {
-            position: 'relative',
-            isolation: 'isolate',
-            display: 'flex',
-            flexDirection: 'column',
-            flex: '1 1 auto',
-            minHeight: 0,
-          },
+          'data-maple-scene': show ? scene.id : undefined,
+          style:
+            !show && !welcome
+              ? { display: 'contents' }
+              : {
+                  position: 'relative',
+                  isolation: 'isolate',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  flex: '1 1 auto',
+                  minHeight: 0,
+                },
         },
-        h('img', {
-          'aria-hidden': true,
-          alt: '',
-          'data-maple-scenery': '',
-          src: asset.url,
-          draggable: false,
-          style: {
-            position: 'absolute',
-            inset: 0,
-            zIndex: 0,
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            objectPosition: frame.position,
-            filter: 'saturate(0.94)',
-            opacity: hero === true ? frame.hero : frame.wide,
-            pointerEvents: 'none',
-          },
-        }),
-        h('div', {
-          'aria-hidden': true,
-          style: {
-            position: 'absolute',
-            inset: 0,
-            zIndex: 1,
-            pointerEvents: 'none',
-            background: `linear-gradient(180deg, var(--dsw-alias-bg-base) ${top}%, transparent ${fadeIn}%, transparent ${fadeOut}%, var(--dsw-alias-bg-base) ${bottom}%)`,
-          },
-        }),
-        h('div', {
-          'aria-hidden': true,
-          style: {
-            position: 'absolute',
-            inset: 0,
-            zIndex: 1,
-            pointerEvents: 'none',
-            background:
-              'radial-gradient(135% 105% at 50% 36%, transparent 58%, color-mix(in srgb, var(--dsw-alias-bg-base) 34%, transparent) 100%)',
-          },
-        }),
+        show &&
+          h('img', {
+            'aria-hidden': true,
+            alt: '',
+            'data-maple-scenery': '',
+            src: asset.url,
+            draggable: false,
+            style: {
+              position: 'absolute',
+              inset: 0,
+              zIndex: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              objectPosition: frame.position,
+              filter: 'saturate(0.94)',
+              opacity: hero === true ? frame.hero : frame.wide,
+              pointerEvents: 'none',
+            },
+          }),
+        show &&
+          h('div', {
+            'aria-hidden': true,
+            style: {
+              position: 'absolute',
+              inset: 0,
+              zIndex: 1,
+              pointerEvents: 'none',
+              background: `linear-gradient(180deg, var(--dsw-alias-bg-base) ${top}%, transparent ${fadeIn}%, transparent ${fadeOut}%, var(--dsw-alias-bg-base) ${bottom}%)`,
+            },
+          }),
+        show &&
+          h('div', {
+            'aria-hidden': true,
+            style: {
+              position: 'absolute',
+              inset: 0,
+              zIndex: 1,
+              pointerEvents: 'none',
+              background:
+                'radial-gradient(135% 105% at 50% 36%, transparent 58%, color-mix(in srgb, var(--dsw-alias-bg-base) 34%, transparent) 100%)',
+            },
+          }),
+        welcome ? h(Departure, { key: scene.id, scene, state, t: t ?? translate }) : null,
         h(
           'div',
           {
-            style: {
-              position: 'relative',
-              zIndex: 2,
-              display: 'flex',
-              flexDirection: 'column',
-              flex: '1 1 auto',
-              minHeight: 0,
-            },
+            style: !show
+              ? { display: 'contents' }
+              : {
+                  position: 'relative',
+                  zIndex: 2,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  flex: '1 1 auto',
+                  minHeight: 0,
+                },
           },
           children,
         ),
@@ -4608,30 +3358,47 @@ window.__ModuleLoader__.load({
       const stats = project('sessionStats')
       const running = session?.running === true
       const tokens = typeof stats?.decodeTokens === 'number' ? stats.decodeTokens : null
-      const seen = React.useRef({ tokens: null, at: 0, running: false })
+      const sessionId = session?.sessionId
+      const failed = Boolean(session?.lastAgentError || session?.promptError || session?.openError)
+      const tools = stats?.toolMs ?? 0
+      const seen = React.useRef({ sessionId, tokens, tools, at: 0, running: false })
       React.useEffect(() => {
         const now = Date.now()
         const last = seen.current
-        if (tokens !== null && tokens !== last.tokens) {
-          last.tokens = tokens
-          last.at = now
-        }
+        if (last.sessionId !== sessionId)
+          Object.assign(last, { sessionId, tokens, tools, at: 0, running: false })
+        const finished = last.running && !running
+        last.running = running
         if (!running) {
-          if (!last.running) {
+          last.tokens = tokens
+          last.tools = tools
+          last.at = 0
+          if (!finished && !failed) {
             setMood('idle')
             return undefined
           }
-          last.running = false
-          setMood('cheer')
+          setMood(failed ? 'error' : 'cheer')
           const timer = setTimeout(() => setMood('idle'), 2200)
           return () => clearTimeout(timer)
         }
-        last.running = true
-        const apply = () => setMood(Date.now() - last.at < 1500 ? 'stream' : 'think')
-        apply()
-        const timer = setInterval(apply, 400)
-        return () => clearInterval(timer)
-      }, [running, tokens])
+        if (
+          tools > last.tools ||
+          (tokens !== null && last.tokens !== null && tokens > last.tokens)
+        ) {
+          last.at = now
+          last.action = tools > last.tools ? 'work' : 'stream'
+        }
+        last.tokens = tokens
+        last.tools = tools
+        const remaining = 1500 - (now - last.at)
+        if (remaining <= 0) {
+          setMood('think')
+          return undefined
+        }
+        setMood(last.action)
+        const timer = setTimeout(() => setMood('think'), remaining)
+        return () => clearTimeout(timer)
+      }, [running, tokens, tools, failed, sessionId])
       React.useEffect(() => () => setMood('idle'), [])
       return null
     }
@@ -4721,52 +3488,6 @@ window.__ModuleLoader__.load({
       const bottom = Math.max(12, viewport.innerHeight - (rect?.top ?? viewport.innerHeight) + 8)
       return { left: `${left}px`, bottom: `${bottom}px` }
     }
-
-    const HUD_CSS = `
-/* The composer's own stat chips and context ring report what HP and EXP carry
-   now, so the Maple bars replace them while they are mounted. */
-[data-slot="conversation.composer.dock"]:has([data-maple-hud]) > [data-composer-stat] { display: none; }
-[data-composer-dock]:has([data-maple-hud]) > span:has(> button[aria-haspopup="dialog"]),
-[data-composer-dock]:has([data-maple-hud]) > .JObwrW_root { display: none; }
-[data-maple-hud] { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; padding: 0 0 0 2px; overflow: hidden; font-size: 10px; line-height: 1; color: var(--dsw-alias-label-secondary); }
-[data-maple-hud] .m-bar { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; }
-[data-maple-hud] button.m-bar { cursor: pointer; padding: 1px 3px; margin: -1px -3px; border-radius: 2px; }
-[data-maple-hud] button.m-bar:disabled { cursor: default; }
-[data-maple-hud] button.m-bar[aria-expanded="true"] { background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, 0.08)); }
-@media (hover: hover) { [data-maple-hud] button.m-bar:not(:disabled):hover { background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, 0.08)); } }
-[data-maple-hud] .m-bar:focus-visible { outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 1px; }
-[data-maple-hud] .m-bar-tag { flex: none; white-space: nowrap; font-size: 9px; font-weight: 800; letter-spacing: 0.04em; padding: 2px 3px 1px; border-radius: 2px; background: var(--m-slot, var(--dsw-alias-bg-layer-3)); box-shadow: inset 0 0 0 1px var(--m-ink-3, transparent); color: var(--dsw-alias-label-primary); }
-[data-maple-hud] .m-bar-track { position: relative; width: 46px; height: 8px; overflow: hidden; border: 1px solid var(--m-ink, var(--dsw-alias-label-primary)); border-radius: 3px; background: var(--m-slot, var(--dsw-alias-bg-layer-3)); box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.18); }
-[data-maple-hud] .m-bar-fill { display: block; height: 100%; transition: width 240ms ease; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4); }
-[data-maple-hud] .m-bar[data-bar="hp"] .m-bar-fill { background: linear-gradient(180deg, #ff8a7a, #e0312b 55%, #a81c1c); }
-[data-maple-hud] .m-bar[data-bar="exp"] .m-bar-fill { background: linear-gradient(180deg, #fff3a0, #f2c230 55%, #b98a12); }
-[data-maple-hud] .m-bar-num { flex: none; min-width: 24px; white-space: nowrap; font-size: 10px; font-variant-numeric: tabular-nums; }
-[data-maple-hud] .m-level { flex: none; font-size: 10px; font-weight: 800; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; color: var(--dsw-alias-label-primary); }
-[data-maple-hud] .m-bar[data-low="true"] .m-bar-track { animation: maple-hud-low 900ms steps(2) infinite; }
-@media (max-width: 959px) { [data-maple-hud] .m-bar-track { width: 40px; } }
-@media (max-width: 819px) { [data-maple-hud] .m-bar-tag { display: none; } }
-@keyframes maple-hud-low { 50% { border-color: #e0312b; } }
-[data-maple-tip-holder] { position: fixed; z-index: 1200; }
-[data-maple-tip] { box-sizing: border-box; width: min(292px, 100vw - 24px); padding: 9px 10px 10px; border: 2px solid var(--m-ink, #2b1a0c); border-radius: 3px; background: var(--dsw-specific-menu, #fdf6e3); color: var(--dsw-alias-label-secondary); box-shadow: 0 3px 0 var(--m-ink, #2b1a0c), 0 10px 22px rgba(0, 0, 0, 0.26); font-size: 11px; line-height: 1.5; animation: maple-tip-in 120ms ease-out; }
-[data-maple-tip] .m-tip-head { display: flex; align-items: baseline; gap: 6px; }
-[data-maple-tip] .m-tip-title { flex: none; font-weight: 700; letter-spacing: 0.02em; color: var(--dsw-alias-label-primary); }
-[data-maple-tip] .m-tip-percent { flex: none; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--dsw-alias-label-primary); }
-[data-maple-tip] .m-tip-figures { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--dsw-alias-label-primary); }
-[data-maple-tip] .m-tip-bar { display: flex; gap: 1px; height: 7px; margin: 8px 0 9px; padding: 1px; border: 1px solid var(--m-ink, #2b1a0c); border-radius: 2px; background: var(--m-slot, rgba(0, 0, 0, 0.06)); overflow: hidden; }
-[data-maple-tip] .m-tip-seg { display: block; height: 100%; min-width: 2px; }
-[data-maple-tip] .m-tip-seg[data-seg="total"] { background: var(--dsw-alias-label-tertiary); }
-[data-maple-tip] .m-tip-seg[data-seg="system"], [data-maple-tip] .m-tip-swatch[data-seg="system"] { background: var(--dsw-alias-chart-system); }
-[data-maple-tip] .m-tip-seg[data-seg="tools"], [data-maple-tip] .m-tip-swatch[data-seg="tools"] { background: var(--dsw-alias-chart-tools); }
-[data-maple-tip] .m-tip-seg[data-seg="messages"], [data-maple-tip] .m-tip-swatch[data-seg="messages"] { background: var(--dsw-alias-chart-messages); }
-[data-maple-tip] .m-tip-rows { margin: 0; }
-[data-maple-tip] .m-tip-head + .m-tip-rows { margin-top: 8px; }
-[data-maple-tip] .m-tip-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 1px 0; }
-[data-maple-tip] .m-tip-row dt { display: inline-flex; align-items: center; gap: 6px; color: var(--dsw-alias-label-secondary); }
-[data-maple-tip] .m-tip-row dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--dsw-alias-label-primary); }
-[data-maple-tip] .m-tip-swatch { flex: none; width: 8px; height: 8px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.22); }
-[data-maple-tip] .m-tip-empty { margin: 0; color: var(--dsw-alias-label-tertiary); }
-@keyframes maple-tip-in { from { opacity: 0; transform: translateY(5px); } }
-`
 
     /** Advance the turn-in-progress counter: a new turn starts it over, and
      * each settled step adds the steps the fold counted since the last look. */
@@ -4965,20 +3686,12 @@ window.__ModuleLoader__.load({
     /** HP is the context left; EXP is the turn count, and its bar fills with the
      * steps of the turn in progress. Both open a maple card: HP the context
      * split, EXP the session ledger. */
-    function StatusBars({ useProjection, t }) {
-      const state = useMapleState()
-      const project = typeof useProjection === 'function' ? useProjection : () => undefined
-      const pressure = project('contextPressure')
-      const breakdown = project('contextBreakdown')
-      const usage = project('tokenUsage')
-      const stats = project('sessionStats')
-      const [open, setOpen] = React.useState(null)
-      const hpRef = React.useRef(null)
-      const expRef = React.useRef(null)
-      const [turnSteps, setTurnSteps] = React.useState(0)
-      const seen = React.useRef({ turns: null, steps: 0, count: 0 })
-      const turns = typeof stats?.turns === 'number' ? stats.turns : null
-      const steps = typeof stats?.steps === 'number' ? stats.steps : null
+    function StatusBars(props) {
+      return h(SessionBars, { ...props, key: props.sessionId })
+    }
+
+    function LiveLedger({ useProjection, stats, turns, steps, turnSteps, say }) {
+      const totals = tokenTotals(useProjection('tokenUsage'))
       const speed =
         typeof stats?.decodeMs === 'number' &&
         typeof stats?.decodeTokens === 'number' &&
@@ -4986,23 +3699,6 @@ window.__ModuleLoader__.load({
         stats.decodeTokens > 0
           ? Math.round(stats.decodeTokens / (stats.decodeMs / 1000))
           : null
-      // The projection only carries whole-session counts, so the turn in
-      // progress is counted from the deltas since the last `turn/start`.
-      React.useEffect(() => {
-        const next = countTurnSteps(seen.current, turns, steps)
-        if (next === seen.current) return
-        seen.current = next
-        setTurnSteps(next.count)
-      }, [turns, steps])
-      if (!state.enabled || !state.hud) return null
-      const say = typeof t === 'function' ? t : translate
-      const text = (key, params) => fill(say(key), params)
-      const context = contextSplit(pressure, breakdown)
-      const hp = context === null ? null : Math.max(0, 100 - context.percent)
-      const totals = tokenTotals(usage)
-      const expPercent = turnFill(turnSteps)
-      const levelText = turns === null ? null : text('hud.level', { level: turns })
-      const reading = turns === null ? '' : text('hud.expAria', { level: turns, steps: turnSteps })
       const ledger = {
         level: turns,
         turns,
@@ -5012,10 +3708,69 @@ window.__ModuleLoader__.load({
         cacheRate: totals.cacheRate,
         speed,
       }
+      return h(LedgerPanel, { ledger, say })
+    }
+    function SessionBars({ sessionId, useProjection, t }) {
+      const state = useMapleState()
+      const project = typeof useProjection === 'function' ? useProjection : () => undefined
+      const pressure = project('contextPressure')
+      const breakdown = project('contextBreakdown')
+      const stats = project('sessionStats')
+      const [open, setOpen] = React.useState(null)
+      const hpRef = React.useRef(null)
+      const expRef = React.useRef(null)
+      const [turnSteps, setTurnSteps] = React.useState(0)
+      const seen = React.useRef({ turns: null, steps: 0, count: 0 })
+      const turns = typeof stats?.turns === 'number' ? stats.turns : null
+      const steps = typeof stats?.steps === 'number' ? stats.steps : null
+      // The projection only carries whole-session counts, so the turn in
+      // progress is counted from the deltas since the last `turn/start`.
+      React.useEffect(() => {
+        const next = countTurnSteps(seen.current, turns, steps)
+        if (next === seen.current) return
+        seen.current = next
+        setTurnSteps(next.count)
+      }, [turns, steps])
+      const say = typeof t === 'function' ? t : translate
+      const text = (key, params) => fill(say(key), params)
+      const context = contextSplit(pressure, breakdown)
+      const hp = context === null ? null : Math.max(0, 100 - context.percent)
+      const feedback = React.useRef(null)
+      const [notice, setNotice] = React.useState(null)
+      const active = state.enabled && state.hud && !state.lite
+      React.useEffect(() => {
+        const next = active ? feedbackStep(feedback.current, sessionId, turns, hp) : null
+        feedback.current = next
+        if (!active || open || (hp !== null && hp > 20 && notice?.event === 'low')) setNotice(null)
+        else if (next?.event) setNotice(next)
+      }, [active, sessionId, turns, hp, open, notice])
+      React.useEffect(() => {
+        if (!notice) return undefined
+        const timer = setTimeout(() => setNotice(null), notice.event === 'low' ? 2500 : 1700)
+        return () => clearTimeout(timer)
+      }, [notice])
+      if (!state.enabled || !state.hud) return null
+      const expPercent = turnFill(turnSteps)
+      const levelText = turns === null ? null : text('hud.level', { level: turns })
+      const reading = turns === null ? '' : text('hud.expAria', { level: turns, steps: turnSteps })
       return h(
         'div',
         { 'data-maple-hud': '', role: 'group', 'aria-label': say('hud.label') },
-        h('style', null, HUD_CSS),
+        h('style', null, HUD_CSS + FEEDBACK_CSS),
+        notice && !open && active
+          ? h(
+              'span',
+              {
+                role: 'status',
+                className: 'm-flash',
+                'data-event': notice.event,
+                key: notice.event + turns,
+              },
+              notice.event === 'low'
+                ? text('hud.low', { percent: hp })
+                : text('hud.levelUp', { level: turns }),
+            )
+          : null,
         h(
           'button',
           {
@@ -5088,7 +3843,7 @@ window.__ModuleLoader__.load({
               h(
                 TipPopover,
                 { anchor: expRef, onClose: () => setOpen(null) },
-                h(LedgerPanel, { ledger, say }),
+                h(LiveLedger, { useProjection: project, stats, turns, steps, turnSteps, say }),
               ),
             )
           : null,
@@ -5122,6 +3877,13 @@ window.__ModuleLoader__.load({
 @keyframes maple-hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 30% { transform: translateY(2px) scale(1.06, 0.94); } 60% { transform: translateY(-12px) scale(0.96, 1.05); } }
 @keyframes maple-wiggle { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
 @keyframes maple-hit { 0% { transform: scale(1, 1); filter: brightness(2); } 40% { transform: scale(1.15, 0.8); } 100% { transform: scale(1, 1); filter: none; } }
+[data-maple-pets] [data-fx="lucky"] span {color:#ffdf59;-webkit-text-stroke-color:#704007}
+[data-maple-pets] [data-mood="error"] .m-pet-bubble {color:#b52938;background:#fff2eb}
+[data-maple-pets] [data-mood="work"] .m-pet-body {animation:maple-wiggle .55s ease-in-out 2}
+[data-maple-pets] [data-kind="monster"]:is(:hover,:focus-visible) {animation-play-state:paused}
+[data-maple-pets]:has([data-hit="1"]) .m-pet:not([data-hit]) .m-pet-body {animation:maple-hop .4s ease-out 1}
+[data-maple-pets][data-quiet] * {animation:none!important}
+@media (prefers-reduced-motion:reduce){[data-maple-pets] * {animation:none!important}}
 @keyframes maple-dmg { 0% { transform: translateY(6px) scale(0.6); opacity: 0; } 18% { transform: translateY(-10px) scale(1.15); opacity: 1; } 70% { opacity: 1; } 100% { transform: translateY(-34px) scale(1); opacity: 0; } }
 `
 
@@ -5144,6 +3906,8 @@ window.__ModuleLoader__.load({
 
     /** What a pet says above its head in each mood. */
     function petBubble(mood) {
+      if (mood === 'error') return '?!'
+      if (mood === 'work') return '⚙'
       if (mood === 'think') return '...'
       if (mood === 'stream') return '!'
       if (mood === 'cheer') return '♥'
@@ -5155,11 +3919,20 @@ window.__ModuleLoader__.load({
      * post; a monster patrols the edge and turns at each end. A click plays
      * the hit animation and floats a damage number, MISS or LOVE.
      */
-    function Pet({ kind, index, path, mascot, mood }) {
+    function Pet({ kind, index, path, mascot, mood, slot, point }) {
+      const drag = React.useRef(null)
       const asset = useAsset(path)
       const [size, setSize] = React.useState(null)
       const [hit, setHit] = React.useState(0)
       const [effects, setEffects] = React.useState([])
+      React.useEffect(() => {
+        if (!effects.length) return undefined
+        const timer = setTimeout(() => {
+          setEffects([])
+          setHit(0)
+        }, 1400)
+        return () => clearTimeout(timer)
+      }, [effects])
       const say = translate
       const label = kind === 'hero' ? say('pet.hero') : `${say('pet.monster')} ${index + 1}`
       const ready = typeof path === 'string' && asset?.status === 'ready'
@@ -5186,7 +3959,7 @@ window.__ModuleLoader__.load({
       const poke = () => {
         setHit(1)
         const roll = Math.random()
-        const effect = roll < 0.6 ? 'dmg' : roll < 0.8 ? 'miss' : 'love'
+        const effect = roll < 0.06 ? 'lucky' : roll < 0.6 ? 'dmg' : roll < 0.8 ? 'miss' : 'love'
         const text =
           effect === 'dmg' ? String(1 + Math.floor(Math.random() * 9999)) : effect.toUpperCase()
         setEffects((current) => [
@@ -5205,14 +3978,31 @@ window.__ModuleLoader__.load({
           'data-mood': mood,
           'data-hit': hit === 1 ? '1' : undefined,
           'aria-label': label,
-          title: label,
+          title: `${label} · ${say('settings.dragPet')}`,
           style: {
+            touchAction: 'none',
+            userSelect: 'none',
+            cursor: 'grab',
+            ...(point
+              ? {
+                  position: 'fixed',
+                  animation: 'none',
+                  left: `${point[0] * 100}vw`,
+                  top: `${point[1] * 100}vh`,
+                  bottom: 'auto',
+                  transform: `translate(${-point[0] * 100}%,${-point[1] * 100}%)`,
+                }
+              : {}),
             '--m-pet-w': `${width}px`,
             '--m-pet-x': kind === 'hero' ? '10px' : `${96 + index * 76}px`,
             '--m-walk': `${26 + index * 9}s`,
             '--m-walk-delay': `${index * -11}s`,
           },
-          onClick: poke,
+          ...dragHandlers(drag, (value) => placePet(slot, value), poke),
+          onDoubleClick: () => placePet(slot),
+          onKeyDown: (e) => {
+            if (e.key === 'Home') placePet(slot)
+          },
         },
         h(
           'span',
@@ -5248,22 +4038,50 @@ window.__ModuleLoader__.load({
       )
     }
 
-    /** Every companion the preference asks for, on the composer's top edge. */
+    let positions = createStore({ points: {} })
+    function placePet(slot, point) {
+      const points = slot ? { ...positions.get().points, [slot]: point } : {}
+      positions.set({ points })
+      try {
+        storage?.setItem(POSITION_KEY, JSON.stringify(points))
+      } catch {
+        /* Session only. */
+      }
+    }
     function PetLayer() {
       const state = useMapleState()
       const mood = useMood()
+      const { points } = React.useSyncExternalStore(
+        positions.subscribe,
+        positions.get,
+        positions.get,
+      )
       if (!state.enabled || !state.pets) return null
-      const monsters = Array.isArray(state.monsters) ? state.monsters : []
+      const dock = [],
+        floating = []
+      const add = (slot, props) => {
+        const point = points[slot]
+        ;(point ? floating : dock).push(h(Pet, { ...props, slot, point, mood, key: slot }))
+      }
+      add('pet', { kind: 'hero', path: state.petAsset, mascot: 'orange-mushroom' })
+      state.monsters.forEach((path, index) => {
+        if (path) add(`m${index}`, { kind: 'monster', path, index })
+      })
+      const attrs = { 'data-maple-pets': '', 'data-quiet': state.lite ? 'true' : undefined }
       return h(
-        'div',
-        { 'data-maple-pets': '' },
+        React.Fragment,
+        null,
         h('style', null, PET_CSS),
-        h(Pet, { kind: 'hero', path: state.mascotAsset, mascot: state.mascot, mood }),
-        monsters.map((path, index) =>
-          typeof path === 'string' && path !== ''
-            ? h(Pet, { key: `${index}:${path}`, kind: 'monster', index, path, mood })
-            : null,
-        ),
+        dock.length ? h('div', attrs, dock) : null,
+        floating.length
+          ? tipPortal(
+              h(
+                'div',
+                { ...attrs, 'data-maple-floating': '', style: { position: 'fixed', zIndex: 80 } },
+                floating,
+              ),
+            )
+          : null,
       )
     }
 
@@ -5278,69 +4096,43 @@ window.__ModuleLoader__.load({
         padding: '0 0 8px',
         color: 'var(--dsw-alias-label-primary)',
       },
-      hero: {
-        position: 'relative',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '16px',
-        padding: '18px',
-        overflow: 'hidden',
-        border: '1px solid var(--dsw-alias-border-l2)',
-        borderRadius: 'var(--dsw-radius-md)',
-        background:
-          'linear-gradient(135deg, var(--dsw-alias-bg-layer-2), var(--dsw-alias-bg-layer-1) 70%)',
-        boxShadow: '0 3px 0 var(--dsw-alias-border-l2)',
-      },
-      heroArt: { position: 'relative', flex: 'none', display: 'block', lineHeight: 0 },
-      heroText: { display: 'grid', gap: '6px', minWidth: 0 },
-      heroLeaf: {
-        position: 'absolute',
-        top: '10px',
-        right: '14px',
-        transform: 'rotate(14deg)',
-        opacity: 0.9,
-        lineHeight: 0,
-      },
-      title: { margin: 0, fontSize: '18px', lineHeight: 1.35, fontWeight: 600 },
-      description: {
+      hero: { display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' },
+      title: {
         margin: 0,
-        fontSize: '13px',
-        lineHeight: 1.65,
-        color: 'var(--dsw-alias-label-tertiary)',
+        flex: '1 1 auto',
+        fontSize: '19px',
+        lineHeight: 1.4,
+        fontWeight: 650,
+        letterSpacing: '0.02em',
       },
       card: {
         display: 'grid',
+        gridTemplateColumns: 'minmax(0,1fr)',
         gap: '14px',
         padding: '16px',
-        border: '0.5px solid var(--dsw-alias-border-l1)',
-        borderRadius: 'var(--dsw-radius-md)',
+        border: '1px solid var(--dsw-alias-border-l1)',
+        borderRadius: '16px',
+        cornerShape: 'round',
         background: 'var(--dsw-alias-bg-layer-1)',
       },
       cardFramed: {
-        gap: '12px',
-        padding: '14px',
-        border: '6px solid transparent',
-        borderImage: 'var(--m-frame-art) 6 / 6px / 0 round',
-        borderRadius: 0,
-        background: 'var(--m-surf, var(--dsw-alias-bg-layer-1))',
-        imageRendering: 'pixelated',
+        background:
+          'linear-gradient(150deg, color-mix(in srgb, var(--dsw-alias-brand-primary) 5%, var(--dsw-alias-bg-layer-1)), var(--dsw-alias-bg-layer-1) 220px)',
+        boxShadow:
+          'inset 0 1px 0 rgb(255 255 255 / .16), 0 5px 16px color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent)',
       },
       nameplate: {
-        justifySelf: 'start',
-        display: 'inline-flex',
+        display: 'flex',
         alignItems: 'center',
-        padding: '4px 14px',
-        border: 'var(--m-fw, 2px) solid var(--m-ink, var(--dsw-alias-label-primary))',
-        borderRadius: 'var(--dsw-radius-sm)',
-        background:
-          'linear-gradient(180deg, var(--m-plate-1, var(--dsw-alias-brand-primary)), var(--m-plate-2, var(--dsw-alias-brand-primary)))',
-        color: 'var(--m-plate-ink, var(--dsw-alias-brand-primary-invert))',
-        boxShadow:
-          'inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 rgba(0, 0, 0, 0.25), 0 2px 0 var(--m-ink-3, transparent)',
-        fontSize: '12px',
-        lineHeight: 1.4,
-        fontWeight: 700,
-        letterSpacing: '0.04em',
+        gap: '10px',
+        fontWeight: 650,
+        fontSize: '15px',
+        color: 'var(--dsw-alias-label-primary)',
+      },
+      rule: {
+        flex: 1,
+        borderTop: '1px solid transparent',
+        borderImage: 'linear-gradient(90deg,var(--dsw-alias-border-l2),transparent) 1',
       },
       segmented: {
         display: 'inline-flex',
@@ -5611,35 +4403,38 @@ window.__ModuleLoader__.load({
       castItemHover: { background: 'var(--dsw-alias-interactive-bg-hover)' },
       sceneGrid: {
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(188px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 178px), 1fr))',
         gap: '8px',
       },
       sceneCard: {
-        position: 'relative',
         display: 'grid',
-        gap: '4px',
-        padding: '6px',
-        overflow: 'hidden',
-        border: '1px solid var(--m-ink-3, var(--dsw-alias-border-l1))',
-        borderRadius: '5px',
-        background: 'var(--m-surf, var(--dsw-alias-card-fill))',
+        gridTemplateColumns: 'minmax(0,1fr)',
+        gridTemplateRows: 'auto 1fr auto',
+        gap: '8px',
+        padding: '5px 5px 10px',
+        border: '1px solid var(--dsw-alias-border-l1)',
+        borderRadius: '14px',
+        cornerShape: 'round',
+        background: 'var(--dsw-alias-bg-layer-1)',
         color: 'var(--dsw-alias-label-primary)',
         fontFamily: 'inherit',
-        fontSize: '11px',
+        fontSize: '12px',
         textAlign: 'left',
         cursor: 'pointer',
       },
       sceneCardSelected: {
-        borderColor: 'var(--m-ink, var(--dsw-alias-border-selected))',
-        boxShadow:
-          'inset 0 0 0 1px var(--m-ink, transparent), 0 0 0 2px var(--m-gold, transparent)',
+        borderColor: 'var(--dsw-alias-brand-primary)',
+        background:
+          'color-mix(in srgb,var(--dsw-alias-brand-primary) 8%,var(--dsw-alias-bg-layer-1))',
+        boxShadow: '0 0 0 1px var(--dsw-alias-brand-primary)',
       },
       sceneArt: {
         position: 'relative',
         display: 'block',
-        height: '64px',
+        height: '88px',
         overflow: 'hidden',
-        borderRadius: 'var(--dsw-radius-xs)',
+        borderRadius: '10px',
+        cornerShape: 'round',
         background: 'var(--dsw-alias-bg-layer-2)',
       },
       sceneArtImage: {
@@ -5659,9 +4454,7 @@ window.__ModuleLoader__.load({
         padding: '1px 6px',
         borderRadius: '999px',
         cornerShape: 'round',
-        background: 'rgb(0 0 0 / 0.46)',
-        color: '#FFFFFF',
-        fontSize: '9.5px',
+        fontSize: '11px',
         lineHeight: 1.5,
       },
       sceneCheck: {
@@ -5680,19 +4473,22 @@ window.__ModuleLoader__.load({
         fontSize: '10px',
         fontWeight: 700,
       },
-      sceneName: { fontSize: '12px', fontWeight: 600, lineHeight: 1.4 },
+      sceneName: {
+        display: 'flex',
+        gap: '6px',
+        alignItems: 'center',
+        fontSize: '13px',
+        fontWeight: 600,
+        lineHeight: 1.4,
+      },
       sceneTagline: {
-        display: '-webkit-box',
-        overflow: 'hidden',
-        fontSize: '10px',
+        fontSize: '12px',
         lineHeight: 1.45,
         color: 'var(--dsw-alias-label-secondary)',
-        WebkitBoxOrient: 'vertical',
-        WebkitLineClamp: 2,
       },
       sceneSwatches: { display: 'flex', alignItems: 'center', gap: '3px', marginTop: '1px' },
       sceneSwatch: {
-        width: '14px',
+        flex: 1,
         height: '10px',
         borderRadius: '2px',
         border: '0.5px solid var(--dsw-alias-border-l2)',
@@ -6247,7 +5043,12 @@ window.__ModuleLoader__.load({
       return h(
         'section',
         { style: framed ? { ...styles.card, ...styles.cardFramed } : styles.card },
-        h('div', { style: framed ? styles.nameplate : styles.cardTitle }, title),
+        h(
+          'div',
+          { style: framed ? styles.nameplate : styles.cardTitle },
+          title,
+          framed ? h('span', { 'aria-hidden': true, style: styles.rule }) : null,
+        ),
         children,
       )
     }
@@ -6297,34 +5098,38 @@ window.__ModuleLoader__.load({
 
     /** A miniature of the real page — sidebar, chat and composer — over the
      * chosen backdrop, painted with the live glass, scrim and palette. */
-    function LivePreview({ t, entry }) {
+    function LivePreview({ t, entry, preview, mode = 'light' }) {
       const state = useMapleState()
       const stats = useBackdropStats()
       const derived = state.paletteFollow && !state.wallpaperLinked ? stats : null
-      const scene = withStats(SCENE_BY_ID[state.theme] ?? SCENE_FALLBACK, derived)
-      const light = scene.light
+      const scene = preview ?? withStats(SCENE_BY_ID[state.theme] ?? SCENE_FALLBACK, derived)
+      const light = scene[mode]
       const skin = SKINS[scene.id] ?? SKINS[SCENE_FALLBACK.id]
       const url = entry?.status === 'ready' ? entry.url : null
       const blur = state.lite ? 0 : Math.round(state.blur / 2)
       const filter = blur > 0 ? `blur(${blur}px)` : 'none'
-      const floors = glassFloors(light, stats)
+      const floors = glassFloors(light, preview ? null : stats)
       const flow = Math.max(state.glass, floors.flow)
       const sidebarAlpha = Math.max(state.glass * 0.86, floors.soft)
       const scrim = (amount) => rgba(light.shadow, Math.min(1, amount))
-      const frame = `${skin.frame}px solid ${light.ink}`
+      const frame = `1px solid ${rgba(light.ink, skin.frame === 1 ? 0.16 : 0.24)}`
       return h(
         'div',
         {
           role: 'img',
           'aria-label': t('settings.livePreview'),
-          style: { ...styles.livePreview, background: light.bg },
+          style: {
+            ...styles.livePreview,
+            background: light.bg,
+            ...(preview ? { aspectRatio: 'auto', height: '152px', borderRadius: '14px' } : {}),
+          },
         },
         h('div', {
           style: {
             ...styles.liveWall,
             backgroundImage: url === null ? 'none' : `url("${url}")`,
             backgroundPosition: scene.frame.position,
-            filter: `brightness(${state.bright}) saturate(0.96)`,
+            filter: `brightness(${state.bright}) saturate(0.96) ${mode === 'dark' ? 'brightness(.62)' : ''}`,
           },
         }),
         h('div', {
@@ -6404,12 +5209,25 @@ window.__ModuleLoader__.load({
 
     /** Local collection gallery: sprites for the companions, maps and
      * wallpapers for the backdrop, with an inspector beside the grid. */
-    function CollectionCard({ t, initialTab }) {
+    // Keep form values across tab unmounts, but never retain image nodes or URLs.
+    function useDraft(draft, key, initial) {
+      const [value, setValue] = React.useState(() => draft?.current[key] ?? initial)
+      return [
+        value,
+        (next) => {
+          if (draft) draft.current[key] = next
+          setValue(next)
+        },
+      ]
+    }
+    function CollectionCard({ t, initialTab, draft }) {
       const collection = useCollection()
       const state = useMapleState()
-      const [tab, setTab] = React.useState(initialTab ?? 'monsters')
-      const [query, setQuery] = React.useState('')
-      const [slot, setSlot] = React.useState('hero')
+      const [tab, setTab] = useDraft(draft, 'tab', initialTab ?? 'monsters')
+      const library = useLibrary()
+      const [filter, setFilter] = useDraft(draft, 'filter', 'all')
+      const [query, setQuery] = useDraft(draft, 'query', '')
+      const [slot, setSlot] = useDraft(draft, 'slot', 'hero')
       const [inspected, setInspected] = React.useState(null)
       React.useEffect(() => {
         loadCollection()
@@ -6419,10 +5237,7 @@ window.__ModuleLoader__.load({
       const active = tabs.includes(tab) ? tab : (tabs[0] ?? tab)
       const category = categories.find((entry) => entry.id === active)
       const backdrop = active === 'maps' || active === 'wallpapers'
-      const needle = query.trim().toLowerCase()
-      const items = (category?.items ?? []).filter(
-        (item) => needle === '' || item.name.toLowerCase().includes(needle),
-      )
+      const items = galleryItems(category?.items ?? [], filter, library, query)
       const allItems = categories.flatMap((entry) => entry.items)
       const nameOf = (path) =>
         allItems.find((item) => item.id === path || item.full === path)?.name ?? path
@@ -6435,14 +5250,21 @@ window.__ModuleLoader__.load({
       const inspectedEntry = useAsset(inspected?.id)
       const sceneryEntry = useAsset(state.sceneryAsset)
       const monsters = [state.monsters?.[0] ?? null, state.monsters?.[1] ?? null]
+      const portraitKey = { hero: 'mascotAsset', assistant: 'assistantAsset', pet: 'petAsset' }[
+        slot
+      ]
       const slotIndex = slot === 'm1' ? 1 : 0
       const assign = (item) => {
+        if (item) updateLibrary({ recent: remember(library.recent, item.id) })
         if (backdrop) {
           selectBackdrop(item === null ? null : (item.full ?? item.id))
           return
         }
-        if (slot === 'hero') {
-          nextState(item === null ? { mascotAsset: null } : { mascotAsset: item.id, artwork: true })
+        if (portraitKey) {
+          nextState({
+            [portraitKey]: item?.id ?? null,
+            [{ hero: 'avatar', assistant: 'assistant', pet: 'pets' }[slot]]: true,
+          })
           return
         }
         const next = [...monsters]
@@ -6451,13 +5273,13 @@ window.__ModuleLoader__.load({
       }
       const assigned = (item) => {
         if (backdrop) return state.sceneryAsset === (item.full ?? item.id)
-        if (slot === 'hero') return state.mascotAsset === item.id
+        if (portraitKey) return state[portraitKey] === item.id
         return monsters[slotIndex] === item.id
       }
       const noneSelected = backdrop
         ? state.sceneryAsset === null
-        : slot === 'hero'
-          ? state.mascotAsset === null
+        : portraitKey
+          ? state[portraitKey] === null
           : monsters[slotIndex] === null
       return h(
         MaplePanel,
@@ -6505,7 +5327,11 @@ window.__ModuleLoader__.load({
                     type: 'button',
                     role: 'tab',
                     'aria-selected': active === id,
-                    onClick: () => setTab(id),
+                    onClick: () => {
+                      setTab(id)
+                      setInspected(null)
+                      setQuery('')
+                    },
                     style: { ...styles.tab, ...(active === id ? styles.tabActive : {}) },
                   },
                   t(`settings.collection.${id}`),
@@ -6526,12 +5352,24 @@ window.__ModuleLoader__.load({
                       label: t('settings.slot'),
                       value: slot,
                       options: [
-                        { value: 'hero', label: t('settings.slot.hero') },
+                        ...['hero', 'assistant', 'pet'].map((value) => ({
+                          value,
+                          label: t(`settings.slot.${value}`),
+                        })),
                         { value: 'm0', label: t('settings.slot.m0') },
                         { value: 'm1', label: t('settings.slot.m1') },
                       ],
                       onChange: setSlot,
                     }),
+                h(Segmented, {
+                  label: t('settings.wardrobe.filter'),
+                  value: filter,
+                  onChange: setFilter,
+                  options: ['all', 'favorites', 'recent'].map((value) => ({
+                    value,
+                    label: t(`settings.wardrobe.${value}`),
+                  })),
+                }),
                 h('input', {
                   type: 'search',
                   value: query,
@@ -6553,44 +5391,85 @@ window.__ModuleLoader__.load({
                         selected: noneSelected,
                         label: backdrop
                           ? t('settings.collectionNoBackdrop')
-                          : slot === 'hero'
+                          : portraitKey
                             ? t('settings.collectionBuiltIn')
                             : t('settings.slot.none'),
                         art:
-                          !backdrop && slot === 'hero'
-                            ? h(Mascot, { id: state.mascot, size: 40 })
+                          !backdrop && portraitKey
+                            ? slot === 'assistant'
+                              ? h('span', { style: { fontSize: 32 } }, '🧙')
+                              : h(Mascot, {
+                                  id: slot === 'pet' ? 'orange-mushroom' : state.mascot,
+                                  size: 40,
+                                })
                             : h('span', { style: styles.collectionNone }, '—'),
                         onClick: () => assign(null),
                       }),
-                      items.map((item) =>
-                        h(
-                          'button',
+                      items.map((item) => {
+                        const starred = library.favorites.includes(item.id)
+                        return h(
+                          'div',
                           {
                             key: item.id,
-                            type: 'button',
-                            'aria-pressed': assigned(item),
-                            title: item.name,
-                            onClick: () => {
-                              assign(item)
-                              setInspected(item)
-                            },
-                            onMouseEnter: () => setInspected(item),
-                            onFocus: () => setInspected(item),
-                            style: {
-                              ...styles.collectionItem,
-                              ...(assigned(item) ? styles.collectionItemSelected : {}),
-                            },
+                            style: { position: 'relative', display: 'grid', minWidth: 0 },
                           },
-                          h(AssetImage, {
-                            path: item.id,
-                            size: 48,
-                            alt: item.name,
-                            fit: backdrop ? 'cover' : 'contain',
-                            wide: backdrop,
-                          }),
-                          h('span', { style: styles.collectionName }, item.name),
-                        ),
-                      ),
+                          h(
+                            'button',
+                            {
+                              type: 'button',
+                              'aria-pressed': assigned(item),
+                              title: item.name,
+                              onClick: () => {
+                                assign(item)
+                                setInspected(item)
+                              },
+                              onMouseEnter: () => setInspected(item),
+                              onFocus: () => setInspected(item),
+                              style: {
+                                ...styles.collectionItem,
+                                ...(assigned(item) ? styles.collectionItemSelected : {}),
+                              },
+                            },
+                            h(AssetImage, {
+                              path: item.id,
+                              size: 48,
+                              alt: item.name,
+                              fit: backdrop ? 'cover' : 'contain',
+                              wide: backdrop,
+                            }),
+                            h('span', { style: styles.collectionName }, item.name),
+                          ),
+                          h(
+                            'button',
+                            {
+                              type: 'button',
+                              'aria-label': `${t('settings.wardrobe.favorites')} · ${item.name}`,
+                              'aria-pressed': starred,
+                              onClick: () =>
+                                updateLibrary({
+                                  favorites: starred
+                                    ? library.favorites.filter((id) => id !== item.id)
+                                    : [item.id, ...library.favorites],
+                                }),
+                              style: {
+                                position: 'absolute',
+                                right: 3,
+                                top: 3,
+                                width: 24,
+                                height: 24,
+                                padding: 0,
+                                borderRadius: '50%',
+                                background: starred ? '#ffdf86' : 'var(--dsw-alias-bg-l1,white)',
+                                color: starred ? '#734012' : 'var(--dsw-alias-label-secondary)',
+                                border: '1px solid var(--dsw-alias-border-l1)',
+                                fontSize: 16,
+                                cursor: 'pointer',
+                              },
+                            },
+                            starred ? '★' : '☆',
+                          ),
+                        )
+                      }),
                     ),
               ),
               h(
@@ -6665,7 +5544,7 @@ window.__ModuleLoader__.load({
     }
 
     /** One scene package: wallpaper strip, palette roles and a style tag. */
-    function SceneCard({ t, scene, selected, onSelect }) {
+    function SceneCard({ t, scene, selected, onSelect, onPreview }) {
       const art = useAsset(scene.wallpaper)
       const light = scene.light
       return h(
@@ -6674,16 +5553,33 @@ window.__ModuleLoader__.load({
           type: 'button',
           'aria-pressed': selected,
           'aria-label': `${t(`settings.theme.${scene.id}`)} — ${t(`settings.sceneStyle.${scene.id}`)}`,
-          onClick: onSelect,
+          onClick: () => {
+            onPreview(null)
+            onSelect()
+          },
+          'data-maple-choice': scene.id,
+          onPointerEnter: (event) => {
+            if (event.pointerType === 'mouse') onPreview(scene)
+          },
+          onPointerLeave: () => onPreview(null),
+          onFocus: (event) => {
+            if (event.currentTarget.matches(':focus-visible')) onPreview(scene)
+          },
+          onBlur: () => onPreview(null),
           style: {
             ...styles.sceneCard,
             ...(selected ? styles.sceneCardSelected : {}),
-            cornerShape: scene.geometry.corner,
           },
         },
         h(
           'span',
-          { style: styles.sceneArt },
+          {
+            style: {
+              ...styles.sceneArt,
+              cornerShape: 'round',
+              borderRadius: '10px',
+            },
+          },
           art?.status === 'ready'
             ? h('img', {
                 src: art.url,
@@ -6700,18 +5596,37 @@ window.__ModuleLoader__.load({
           h('span', {
             style: {
               ...styles.sceneArtWash,
-              background:
-                'linear-gradient(180deg, transparent 28%, var(--dsw-alias-card-fill) 100%)',
+              background: `linear-gradient(180deg, transparent 48%, ${scene.dark.bg}99)`,
             },
           }),
-          h('span', { style: styles.sceneStyleTag }, t(`settings.sceneStyle.${scene.id}`)),
+          h(
+            'span',
+            {
+              style: { ...styles.sceneStyleTag, background: scene.dark.bg, color: scene.dark.ink },
+            },
+            t(`settings.sceneStyle.${scene.id}`),
+          ),
           selected ? h('span', { style: styles.sceneCheck }, '✓') : null,
         ),
-        h('span', { style: styles.sceneName }, t(`settings.theme.${scene.id}`)),
-        h('span', { style: styles.sceneTagline }, t(`settings.sceneTagline.${scene.id}`)),
         h(
           'span',
-          { style: styles.sceneSwatches },
+          { style: { ...styles.sceneName, margin: '0 5px' } },
+          h('span', {
+            'aria-hidden': true,
+            style: {
+              width: '18px',
+              height: '18px',
+              flexShrink: 0,
+              background: light.brand,
+              mask: `url("data:image/svg+xml,${encodeURIComponent(ORNAMENTS[SKINS[scene.id].ornament])}") center / contain no-repeat`,
+            },
+          }),
+          t(`settings.theme.${scene.id}`),
+        ),
+
+        h(
+          'span',
+          { style: { ...styles.sceneSwatches, margin: '0 6px' } },
           [light.bg, light.surface, light.brand, light.accent, scene.dark.bg].map((color, index) =>
             h('span', { key: index, style: { ...styles.sceneSwatch, background: color } }),
           ),
@@ -6728,7 +5643,329 @@ window.__ModuleLoader__.load({
       )
     }
 
+    const WARDROBE_SECTIONS = Object.freeze({
+      scenes: ['theme', 'sceneryAsset', 'wallpaperLinked'],
+      party: [
+        'mascot',
+        'assistantAsset',
+        'petAsset',
+        'assistant',
+        'mascotAsset',
+        'monsters',
+        'pets',
+        'avatar',
+        'artwork',
+      ],
+      interface: ['enabled', 'pixel', 'skin', 'frames', 'hud'],
+      backdrop: [
+        'backdrop',
+        'blur',
+        'scrim',
+        'glass',
+        'bright',
+        'paletteFollow',
+        'parallax',
+        'breathe',
+        'particles',
+        'lite',
+      ],
+      gallery: [
+        'assistantAsset',
+        'petAsset',
+        'mascotAsset',
+        'monsters',
+        'sceneryAsset',
+        'wallpaperLinked',
+      ],
+      outfits: [],
+    })
+
+    function resetSection(section, scene) {
+      const patch = Object.fromEntries(
+        WARDROBE_SECTIONS[section].map((key) => [
+          key,
+          key === 'monsters' ? [...DEFAULT_STATE.monsters] : DEFAULT_STATE[key],
+        ]),
+      )
+      if (section === 'gallery') patch.sceneryAsset = scene.wallpaper
+      nextState(patch)
+    }
+
+    // Preview state is never written to the store or the host appearance setting.
+    function WardrobePreview({ t, scene, trial }) {
+      const state = useMapleState()
+      const stats = useBackdropStats()
+      const [mode, setMode] = React.useState('light')
+      const preview =
+        trial ?? withStats(scene, state.paletteFollow && !state.wallpaperLinked ? stats : null)
+      const entry = useAsset(trial ? trial.wallpaper : state.sceneryAsset)
+      return h(
+        'div',
+        { 'data-maple-preview': preview.id, style: { display: 'grid', gap: '10px' } },
+        h(
+          'div',
+          {
+            style: {
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '8px',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            },
+          },
+          h(
+            'div',
+            { style: { display: 'grid', gap: '4px' } },
+            h(
+              'span',
+              { style: styles.hint },
+              t(trial ? 'settings.wardrobe.preview' : 'settings.wardrobe.current'),
+            ),
+            h(
+              'strong',
+              { style: { fontSize: '16px', fontWeight: 600 } },
+              t(`settings.theme.${preview.id}`),
+            ),
+          ),
+          h(Segmented, {
+            label: t('settings.wardrobe.light'),
+            value: mode,
+            options: ['light', 'dark'].map((id) => ({
+              value: id,
+              label: t(`settings.mode.${id}`),
+            })),
+            onChange: setMode,
+          }),
+        ),
+        h(LivePreview, { t, entry, preview, mode }),
+        h('span', { style: styles.hint }, t(`settings.sceneTagline.${preview.id}`)),
+      )
+    }
+
+    function WardrobeParty({ t, openGallery }) {
+      const state = useMapleState()
+      const art = useAsset(state.sceneryAsset)
+      return h(
+        'div',
+        { style: { display: 'grid', gap: '12px' } },
+        h(
+          'div',
+          {
+            style: {
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit,minmax(78px,1fr))',
+              gap: '6px',
+              alignItems: 'end',
+              padding: '22px 8px 12px',
+              borderRadius: '14px',
+              background:
+                art?.status === 'ready'
+                  ? `linear-gradient(180deg,transparent,rgba(10,18,30,.74)),url("${art.url}") center / cover`
+                  : 'linear-gradient(150deg,#486780,#183945)',
+            },
+          },
+          ['hero', 'assistant', 'pet', 'm0', 'm1'].map((slot) => {
+            const path =
+              slot === 'assistant'
+                ? state.assistantAsset
+                : slot === 'pet'
+                  ? state.petAsset
+                  : state.monsters[slot === 'm0' ? 0 : 1]
+            return h(
+              'div',
+              {
+                key: slot,
+                style: {
+                  display: 'grid',
+                  justifyItems: 'center',
+                  gap: '8px',
+                  color: '#fff',
+                  textShadow: '0 1px 3px #000',
+                  fontSize: '12px',
+                },
+              },
+              slot === 'hero'
+                ? h(MascotView, { size: 68 })
+                : path
+                  ? h(AssetImage, { path, size: 48, alt: '' })
+                  : slot === 'assistant'
+                    ? h('span', { style: { fontSize: 40 } }, '🧙')
+                    : slot === 'pet'
+                      ? h(Mascot, { id: 'orange-mushroom', size: 44 })
+                      : h(
+                          'span',
+                          { style: { padding: '10px', fontSize: '12px' } },
+                          t('settings.slot.none'),
+                        ),
+              t(`settings.slot.${slot}`),
+            )
+          }),
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            style: { ...styles.reset, justifySelf: 'center' },
+            onClick: openGallery,
+          },
+          t('settings.wardrobe.open'),
+        ),
+      )
+    }
+
+    let libraryStore = createStore(loadLibrary(null, normalizeState, SEQUEL_ASSET))
+    function useLibrary() {
+      return React.useSyncExternalStore(libraryStore.subscribe, libraryStore.get, libraryStore.get)
+    }
+    function updateLibrary(patch) {
+      const { favorites, recent, outfits } = { ...libraryStore.get(), ...patch }
+      const next = { favorites, recent, outfits }
+      let temporary = !storage
+      try {
+        storage?.setItem(LIBRARY_KEY, JSON.stringify(next))
+      } catch {
+        temporary = true
+      }
+      libraryStore.set({ ...next, temporary })
+    }
+    function Outfits({ t, state, collection, undo, setUndo, draft }) {
+      const revert = undoLook(undo, state)
+      const { outfits } = useLibrary()
+      const [name, setName] = useDraft(draft, 'name', '')
+      const [text, setText] = useDraft(draft, 'text', '')
+      const [message, notify] = React.useState('')
+      const [deleting, setDeleting] = React.useState(null)
+      const label = (key) => t(`settings.wardrobe.${key}`)
+      const row = { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }
+      const action = (key, onClick, disabled = false) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            style: { ...styles.reset, opacity: disabled ? 0.5 : 1 },
+            onClick,
+            disabled,
+          },
+          label(key),
+        )
+      function save(data) {
+        const entry = parseOutfit(data, normalizeState)
+        if (!entry) return notify('invalid')
+        if (outfits.some((o) => o.name === entry.name)) return notify('duplicate')
+        if (outfits.length >= LIMIT) return notify('full')
+        updateLibrary({ outfits: [entry, ...outfits] })
+        setName('')
+        notify('saved')
+      }
+      function equip(patch) {
+        const change = { before: state, after: { ...state, ...patch } }
+        if (undoLook(change, change.after)) setUndo(change)
+        nextState(patch)
+        notify('')
+        setDeleting(null)
+      }
+      return h(
+        MaplePanel,
+        { title: `${label('outfits')} · ${outfits.length}/${LIMIT}` },
+        h(
+          'div',
+          { style: row },
+          action('shuffle', () => equip(shuffleLook(state, ALL_SCENES, collection.categories))),
+          revert &&
+            action('undo', () => {
+              nextState(revert)
+              setUndo(null)
+            }),
+        ),
+        h(
+          'div',
+          { style: row },
+          h('input', {
+            style: { ...styles.search, flex: '1 1 160px' },
+            maxLength: 32,
+            value: name,
+            placeholder: label('name'),
+            'aria-label': label('name'),
+            onChange: (e) => setName(e.target.value),
+          }),
+          action('save', () => save({ format: FORMAT, name, state }), !name.trim()),
+        ),
+        outfits.map((entry) => {
+          const scene = SCENE_BY_ID[entry.state.theme]
+          return h(
+            'div',
+            {
+              key: entry.name,
+              style: {
+                ...row,
+                padding: '10px 12px',
+                borderRadius: 10,
+                border: '1px solid var(--dsw-alias-border-l1)',
+                background: `linear-gradient(105deg,${scene.light.line}38,transparent 75%)`,
+              },
+            },
+            entry.state.mascotAsset
+              ? h(AssetImage, { path: entry.state.mascotAsset, size: 40, alt: '' })
+              : h(Mascot, { id: entry.state.mascot, size: 40 }),
+            h(
+              'div',
+              { style: { flex: '1 1 100px', overflowWrap: 'anywhere' } },
+              h('strong', null, entry.name),
+              h('div', { style: styles.hint }, t(`settings.theme.${scene.id}`)),
+            ),
+            action('apply', () => equip(entry.state)),
+            action('backup', () => {
+              setText(JSON.stringify(entry, null, 2))
+              notify('exported')
+            }),
+            action(deleting === entry.name ? 'confirm' : 'remove', () => {
+              if (deleting !== entry.name) return setDeleting(entry.name)
+              updateLibrary({ outfits: outfits.filter((o) => o !== entry) })
+              setDeleting(null)
+              notify('')
+            }),
+          )
+        }),
+        h('textarea', {
+          style: { ...styles.search, height: 92, resize: 'vertical', fontFamily: 'monospace' },
+          maxLength: 16384,
+          value: text,
+          placeholder: label('json'),
+          'aria-label': label('json'),
+          onChange: (e) => {
+            setText(e.target.value)
+            notify('')
+          },
+        }),
+        h(
+          'div',
+          { style: row },
+          action(
+            'import',
+            () => {
+              try {
+                save(JSON.parse(text))
+              } catch {
+                notify('invalid')
+              }
+            },
+            !text.trim(),
+          ),
+          h('span', { role: 'status', style: styles.hint }, message && label(message)),
+        ),
+      )
+    }
+
     function MapleSettings({ t }) {
+      const library = useLibrary()
+      const [undo, setUndo] = React.useState(null)
+      const draft = React.useRef({})
+      const [section, setSection] = React.useState('scenes')
+      const [trial, setTrial] = React.useState(null)
+      const changeSection = (id) => {
+        setTrial(null)
+        setSection(id)
+      }
       const state = useMapleState()
       const collection = useCollection()
       const stats = useBackdropStats()
@@ -6751,6 +5988,7 @@ window.__ModuleLoader__.load({
               t,
               scene: entry,
               selected: state.theme === entry.id,
+              onPreview: setTrial,
               onSelect: () => selectScene(entry.id),
             }),
           ),
@@ -6770,137 +6008,214 @@ window.__ModuleLoader__.load({
         { style: styles.page, 'data-maple-theme': 'settings' },
         h('style', { key: 'slider-css' }, SLIDER_CSS),
         h(
+          'style',
+          null,
+          `
+          [data-maple-theme="settings"] [data-maple-choice]:is(:hover,:focus-visible){outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
+          [data-maple-theme="settings"] [data-maple-page]:hover{background:var(--dsw-alias-interactive-bg-hover)}
+          [data-maple-theme="settings"] [data-maple-page][aria-pressed="true"]{color:var(--dsw-alias-brand-text);box-shadow:inset 0 -2px 0 var(--dsw-alias-brand-primary);font-weight:650}
+          @media(prefers-reduced-motion:no-preference){[data-maple-theme="settings"] [data-maple-choice] img{transition:transform .22s ease}[data-maple-theme="settings"] [data-maple-choice]:hover img{transform:scale(1.05)}}`,
+        ),
+        h(
           'header',
           { style: styles.hero },
-          h('span', { style: styles.heroArt }, h(MascotView, { size: 68 })),
+          h(MapleLeaf, { size: 24 }),
+          h('h2', { style: styles.title }, t('settings.wardrobe.title')),
           h(
-            'span',
-            { style: styles.heroText },
-            h('h2', { style: styles.title }, t('settings.title')),
-            h('p', { style: styles.description }, t('settings.description')),
+            'button',
+            {
+              type: 'button',
+              hidden: section === 'outfits',
+              style: styles.reset,
+              onClick: () => resetSection(section, scene),
+            },
+            t('settings.wardrobe.reset'),
           ),
-          h('span', { style: styles.heroLeaf }, h(MapleLeaf, { size: 20 })),
         ),
         h(
-          MaplePanel,
-          { title: t('settings.theme') },
-          group(t('settings.sceneGroup.wallpaper'), SCENES),
-          group(t('settings.sceneGroup.town'), TOWN_SCENES),
-          h('div', { style: styles.hint }, t('settings.themeHint')),
-          h(
-            'div',
-            { style: styles.sceneMeta },
-            h(
-              'span',
-              { style: styles.sceneMetaText },
-              t(state.wallpaperLinked ? 'settings.sceneLinked' : 'settings.sceneCustom'),
-              ' · ',
-              sceneWallpaperName(scene, collection),
-            ),
-            state.wallpaperLinked
-              ? null
-              : h(
-                  'button',
-                  {
-                    type: 'button',
-                    onClick: restoreSceneWallpaper,
-                    ...focus,
-                    style: { ...styles.sceneRestore, ...focusRingStyle(ringed) },
-                  },
-                  t('settings.sceneRestore'),
-                ),
-          ),
-          collection.status === 'missing' || collection.status === 'error'
-            ? h('div', { style: styles.hint }, t('settings.sceneMissing'))
-            : null,
-        ),
-        h(
-          MaplePanel,
-          { title: t('settings.backdrop') },
-          h(Segmented, {
-            label: t('settings.backdropMode'),
-            value: state.backdrop,
-            options: BACKDROPS.map((id) => ({
-              value: id,
-              label: t(`settings.backdrop.${id}`),
-            })),
-            onChange: (backdrop) => nextState({ backdrop }),
-          }),
-          h(BackdropSliders, { t }),
-          state.backdrop === 'off'
-            ? h('div', { style: styles.hint }, t('settings.backdropOffHint'))
-            : null,
-          toggle('paletteFollow', 'settings.paletteFollow'),
-          toggle('parallax', 'settings.parallax'),
-          toggle('breathe', 'settings.breathe'),
-          toggle('particles', 'settings.particles'),
-          toggle('lite', 'settings.lite'),
-          stats === null || !state.paletteFollow || state.wallpaperLinked
-            ? null
-            : h(
-                'div',
-                { style: styles.derivedSwatches },
-                h('span', { style: styles.hint }, t('settings.derived')),
-                [stats.accent, stats.secondary].map((color) =>
-                  h('span', {
-                    key: color,
-                    role: 'img',
-                    'aria-label': color,
-                    title: color,
-                    style: { ...styles.derivedSwatch, background: color },
-                  }),
-                ),
-              ),
-        ),
-        h(
-          MaplePanel,
-          { title: t('settings.layers') },
-          toggle('enabled', 'settings.enable'),
-          toggle('artwork', 'settings.artwork'),
-          toggle('pixel', 'settings.pixel'),
-          toggle('skin', 'settings.skin'),
-          toggle('frames', 'settings.frames'),
-          toggle('hud', 'settings.hud'),
-          toggle('pets', 'settings.pets'),
-          toggle('avatar', 'settings.avatar'),
-        ),
-        h(CollectionCard, { t }),
-        h(
-          MaplePanel,
-          { title: t('settings.cast') },
-          h(
-            'div',
-            { style: styles.castHeader },
-            h('span', { style: styles.hint }, t('settings.castHint')),
+          'div',
+          {
+            role: 'group',
+            'aria-label': t('settings.wardrobe.title'),
+            style: {
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '4px',
+              borderBottom: '1px solid var(--dsw-alias-border-l1)',
+            },
+          },
+          Object.keys(WARDROBE_SECTIONS).map((key) =>
             h(
               'button',
               {
+                key,
                 type: 'button',
-                style: styles.castShuffle,
-                onClick: () => nextState({ mascot: randomMascot(state.mascot) }),
+                'data-maple-page': key,
+                'aria-pressed': section === key,
+                onClick: () => changeSection(key),
+                style: {
+                  ...styles.segment,
+                  padding: '9px 10px',
+                  fontSize: '13px',
+                  border: 0,
+                  background: undefined,
+                  color: section === key ? undefined : styles.segment.color,
+                  borderRadius: '7px 7px 0 0',
+                },
               },
-              t('settings.castShuffle'),
+              t(`settings.wardrobe.${key}`),
             ),
           ),
+        ),
+        section === 'scenes' || section === 'backdrop' || section === 'outfits'
+          ? h(WardrobePreview, { t, scene, trial })
+          : null,
+        h(
+          'div',
+          { hidden: section !== 'scenes' },
           h(
-            'div',
-            { style: styles.castGrid, role: 'group', 'aria-label': t('settings.cast') },
-            CAST.map((entry) =>
+            MaplePanel,
+            { title: t('settings.theme') },
+            group(t('settings.sceneGroup.wallpaper'), SCENES),
+            group(t('settings.sceneGroup.town'), TOWN_SCENES),
+
+            h(
+              'div',
+              { style: styles.sceneMeta },
               h(
-                CastButton,
+                'span',
+                { style: styles.sceneMetaText },
+                t(state.wallpaperLinked ? 'settings.sceneLinked' : 'settings.sceneCustom'),
+                ' · ',
+                sceneWallpaperName(scene, collection),
+              ),
+              state.wallpaperLinked
+                ? null
+                : h(
+                    'button',
+                    {
+                      type: 'button',
+                      onClick: restoreSceneWallpaper,
+                      ...focus,
+                      style: { ...styles.sceneRestore, ...focusRingStyle(ringed) },
+                    },
+                    t('settings.sceneRestore'),
+                  ),
+            ),
+            collection.status === 'missing' || collection.status === 'error'
+              ? h('div', { style: styles.hint }, t('settings.sceneMissing'))
+              : null,
+          ),
+        ),
+        h(
+          'div',
+          { hidden: section !== 'backdrop' },
+          h(
+            MaplePanel,
+            { title: t('settings.backdrop') },
+            h(Segmented, {
+              label: t('settings.backdropMode'),
+              value: state.backdrop,
+              options: BACKDROPS.map((id) => ({
+                value: id,
+                label: t(`settings.backdrop.${id}`),
+              })),
+              onChange: (backdrop) => nextState({ backdrop }),
+            }),
+            h(BackdropSliders, { t }),
+            state.backdrop === 'off'
+              ? h('div', { style: styles.hint }, t('settings.backdropOffHint'))
+              : null,
+            toggle('paletteFollow', 'settings.paletteFollow'),
+            toggle('parallax', 'settings.parallax'),
+            toggle('breathe', 'settings.breathe'),
+            toggle('particles', 'settings.particles'),
+            toggle('lite', 'settings.lite'),
+            stats === null || !state.paletteFollow || state.wallpaperLinked
+              ? null
+              : h(
+                  'div',
+                  { style: styles.derivedSwatches },
+                  h('span', { style: styles.hint }, t('settings.derived')),
+                  [stats.accent, stats.secondary].map((color) =>
+                    h('span', {
+                      key: color,
+                      role: 'img',
+                      'aria-label': color,
+                      title: color,
+                      style: { ...styles.derivedSwatch, background: color },
+                    }),
+                  ),
+                ),
+          ),
+        ),
+        h(
+          'div',
+          { hidden: section !== 'interface' },
+          h(
+            MaplePanel,
+            { title: t('settings.layers') },
+            toggle('enabled', 'settings.enable'),
+
+            toggle('pixel', 'settings.pixel'),
+            toggle('skin', 'settings.skin'),
+            toggle('frames', 'settings.frames'),
+            toggle('hud', 'settings.hud'),
+          ),
+          h(PalettePreview, { t }),
+        ),
+        section === 'gallery' ? h(CollectionCard, { t, draft }) : null,
+        section === 'outfits' ? h(Outfits, { t, state, collection, undo, setUndo, draft }) : null,
+        h(
+          'div',
+          { hidden: section !== 'party' },
+          h(
+            MaplePanel,
+            { title: t('settings.cast') },
+            h(WardrobeParty, { t, openGallery: () => changeSection('gallery') }),
+            toggle('artwork', 'settings.artwork'),
+            toggle('pets', 'settings.pets'),
+            toggle('avatar', 'settings.avatar'),
+            toggle('assistant', 'settings.assistant'),
+            h(
+              'button',
+              { type: 'button', style: styles.reset, onClick: () => placePet(null) },
+              t('settings.homePets'),
+            ),
+            h(
+              'div',
+              { style: styles.castHeader },
+              h('span', { style: styles.hint }, t('settings.castHint')),
+              h(
+                'button',
                 {
-                  key: entry.id,
-                  selected: state.mascot === entry.id,
-                  label: t(`cast.${entry.id}`),
-                  onClick: () => nextState({ mascot: entry.id }),
+                  type: 'button',
+                  style: styles.castShuffle,
+                  onClick: () =>
+                    nextState({ mascot: randomMascot(state.mascot), mascotAsset: null }),
                 },
-                h('span', { style: styles.castArt }, h(entry.art, { size: 44 })),
-                h('span', { style: styles.castName }, t(`cast.${entry.id}`)),
+                t('settings.castShuffle'),
+              ),
+            ),
+            h(
+              'div',
+              { style: styles.castGrid, role: 'group', 'aria-label': t('settings.cast') },
+              CAST.map((entry) =>
+                h(
+                  CastButton,
+                  {
+                    key: entry.id,
+                    selected: !state.mascotAsset && state.mascot === entry.id,
+                    label: t(`cast.${entry.id}`),
+                    onClick: () => nextState({ mascot: entry.id, mascotAsset: null }),
+                  },
+                  h('span', { style: styles.castArt }, h(entry.art, { size: 44 })),
+                  h('span', { style: styles.castName }, t(`cast.${entry.id}`)),
+                ),
               ),
             ),
           ),
         ),
-        h(PalettePreview, { t }),
         state.enabled
           ? null
           : h(
@@ -6915,14 +6230,21 @@ window.__ModuleLoader__.load({
           h(
             'span',
             { style: styles.hint },
-            storage ? t('settings.stored') : t('settings.notStored'),
+            library.temporary
+              ? t('settings.wardrobe.temporary')
+              : storage
+                ? t('settings.stored')
+                : t('settings.notStored'),
           ),
           h(
             'button',
             {
               type: 'button',
               disabled: isDefault,
-              onClick: () => nextState({ ...DEFAULT_STATE, monsters: [...DEFAULT_STATE.monsters] }),
+              onClick: () => {
+                setUndo(null)
+                nextState({ ...DEFAULT_STATE, monsters: [...DEFAULT_STATE.monsters] })
+              },
               ...focus,
               style: {
                 ...styles.reset,
@@ -6966,7 +6288,9 @@ window.__ModuleLoader__.load({
 
     function apply(ctx) {
       storage = detectStorage()
+      positions = createStore({ points: readPositions(storage) })
       store = createStore(readState(storage))
+      libraryStore = createStore(loadLibrary(storage, normalizeState, SEQUEL_ASSET))
       translate = ctx.locale.bind(NS)
       if (typeof window !== 'undefined') loadCollection()
       const themeService = ctx.theme
@@ -6983,7 +6307,8 @@ window.__ModuleLoader__.load({
       let particleKind
       let parallaxDispose
       let assetKey = ''
-      const displayUrls = new Map()
+      const displayUrls = boundedMap(3)
+      let disposed = false
 
       /** True when a picture covers the whole frame. */
       const framed = () => {
@@ -7021,6 +6346,7 @@ window.__ModuleLoader__.load({
         }
         skinIndex ??= indexClassNames(collectSelectorTexts())
         const dropped = []
+        if (state.assistant) ensureAsset(state.assistantAsset)
         const css = composeSkin(
           withStats(currentScene(), derivedStats()),
           createSkinResolver(skinIndex),
@@ -7030,6 +6356,8 @@ window.__ModuleLoader__.load({
             blur: !state.lite,
             frames: state.frames,
             pets: state.pets,
+            assistant: state.assistant,
+            assistantUrl: assetCache.get(state.assistantAsset)?.url,
           },
         )
         if (skinElement.textContent !== css) skinElement.textContent = css
@@ -7101,7 +6429,7 @@ window.__ModuleLoader__.load({
           return
         }
         const skin = SKINS[scene.id] ?? SKINS[SCENE_FALLBACK.id]
-        if (particleKind !== skin.ornament) {
+        if (framed() && state.particles && !state.lite && particleKind !== skin.ornament) {
           particleKind = skin.ornament
           particleUrl = particleTile(skin.ornament, 7)
         }
@@ -7122,6 +6450,8 @@ window.__ModuleLoader__.load({
         const entry = assetCache.get(path)
         if (entry?.status !== 'ready') return
         displayCopy(path, entry.url).then((url) => {
+          if (disposed || store.get().sceneryAsset !== path || assetCache.get(path) !== entry)
+            return
           displayUrls.set(path, url)
           syncBackdrop()
         })
@@ -7144,7 +6474,13 @@ window.__ModuleLoader__.load({
         }
         if (entry.status !== 'ready') return
         analyzeBackdrop(path, entry.url).then((stats) => {
-          if (store.get().sceneryAsset === path) setBackdropStats(stats)
+          if (
+            !disposed &&
+            store.get().enabled &&
+            store.get().sceneryAsset === path &&
+            assetCache.get(path) === entry
+          )
+            setBackdropStats(stats)
         })
       }
 
@@ -7190,7 +6526,7 @@ window.__ModuleLoader__.load({
         {
           slot: 'conversation.hero.frame',
           component: SceneryFrame,
-          options: { id: ROW_ID, order: 10 },
+          options: { id: ROW_ID, order: 10, locale: NS },
           wanted: () => true,
         },
         {
@@ -7260,6 +6596,13 @@ window.__ModuleLoader__.load({
       ctx.effect(() => {
         refresh()
         return () => {
+          disposed = true
+          for (const entry of assetCache.values()) entry.controller?.abort()
+          assetCache.clear()
+          displayUrls.clear()
+          displayCache.clear()
+          analysisCache.clear()
+          paletteCache.clear()
           if (layerDispose) {
             layerDispose()
             layerDispose = undefined
@@ -7320,8 +6663,11 @@ window.__ModuleLoader__.load({
       )
       ctx.effect(
         () =>
-          subscribeAssets(() => {
+          subscribeAssets((path) => {
             const state = store.get()
+            if (path === state.assistantAsset) syncSkin()
+            if (path !== state.sceneryAsset && path !== state.mascotAsset) return
+            if (assetCache.get(path)?.status === 'loading') displayUrls.delete(path)
             const backdrop = state.sceneryAsset ? assetCache.get(state.sceneryAsset)?.status : ''
             const hero = state.mascotAsset ? assetCache.get(state.mascotAsset)?.status : ''
             // The paths belong in the key: a backdrop that was never loaded
@@ -7341,6 +6687,13 @@ window.__ModuleLoader__.load({
       if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
         ctx.effect(() => {
           const onStorage = (event) => {
+            if (event.key === null || event.key === POSITION_KEY)
+              positions.set({ points: readPositions(storage) })
+            if (event.key === null || event.key === LIBRARY_KEY)
+              libraryStore.set({
+                ...loadLibrary(storage, normalizeState, SEQUEL_ASSET),
+                temporary: false,
+              })
             if (event.key !== null && event.key !== STORAGE_KEY) return
             store.set(readState(storage))
           }
@@ -7475,6 +6828,7 @@ window.__ModuleLoader__.load({
       contextOccupancy,
       turnFill,
       countTurnSteps,
+      feedbackStep,
       petSize,
       isDefaultState,
       setMood,

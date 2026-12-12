@@ -34,6 +34,10 @@ export const ASSET_ROUTE = '/api/maple-story-theme/asset'
 /** Largest image the asset route will serve (bytes). */
 const MAX_ASSET_BYTES = 16 * 1024 * 1024
 
+// Keep in sync with the browser's saved-preference migration, including unlabelled art.
+const SEQUEL_ASSET =
+  /(?:^|[/_. -])(?:maple[ _-]*story|冒险岛|楓之谷|메이플스토리|ms)[ _-]*2(?=$|[/_. -])|(?:^|\/)(?:dbac42187c|maplestory-on-white-5oeezbrnpqfsv8s8|maplestory-poster-logo-qx429js6ue8xvkwr)\./i
+
 /** Bytes read from the front of a file to learn its natural size. */
 const HEADER_BYTES = 64 * 1024
 
@@ -242,7 +246,7 @@ export async function buildManifest(setting: string): Promise<CollectionManifest
     }
     const items: CollectionItem[] = []
     for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
-      if (!entry.isFile()) continue
+      if (!entry.isFile() || SEQUEL_ASSET.test(entry.name)) continue
       const extension = extname(entry.name).toLowerCase()
       if (!spec.extensions.includes(extension)) continue
       const stem = entry.name.slice(0, -extension.length)
@@ -295,7 +299,13 @@ export async function buildManifest(setting: string): Promise<CollectionManifest
  * @returns absolute real file path, or undefined when the request is invalid.
  */
 export async function resolveAsset(setting: string, relative: string): Promise<string | undefined> {
-  if (relative === '' || relative.includes('\0') || relative.startsWith('/')) return undefined
+  if (
+    SEQUEL_ASSET.test(relative) ||
+    relative === '' ||
+    relative.includes('\0') ||
+    relative.startsWith('/')
+  )
+    return undefined
   if (relative.includes('\\')) return undefined
   if (!ALLOWED_PREFIXES.some((prefix) => relative.startsWith(prefix))) return undefined
   if (!IMAGE_EXTENSIONS.has(extname(relative).toLowerCase())) return undefined
@@ -309,6 +319,7 @@ export async function resolveAsset(setting: string, relative: string): Promise<s
     const realRoot = await realpath(root)
     const realFile = await realpath(candidate)
     if (realFile !== realRoot && !realFile.startsWith(`${realRoot}${sep}`)) return undefined
+    if (SEQUEL_ASSET.test(realFile.slice(realRoot.length))) return undefined
     const info = await stat(realFile)
     if (!info.isFile() || info.size > MAX_ASSET_BYTES) return undefined
     return realFile
