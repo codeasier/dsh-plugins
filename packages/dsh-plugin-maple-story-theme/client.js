@@ -1,5 +1,12 @@
 import { atmosphereCss } from './src/client/atmosphere.js'
 import {
+  LEAF_COLOR,
+  LEAF_COLOR_NIGHT,
+  LEAF_PATH,
+  LEAF_TRANSFORM,
+  LEAF_VIEWBOX,
+} from './src/client/brand.js'
+import {
   backdropRules,
   compactTaskCss,
   FRAME_RULES,
@@ -2681,33 +2688,23 @@ window.__ModuleLoader__.load({
       )
     }
 
-    /** A small maple leaf used as a frame ornament and divider accent. */
+    /** The classic six-lobed maple leaf: frame ornament, divider accent, and the
+     * sidebar mark. One filled path, no stroke, so it stays crisp at 16px. The
+     * dark scheme lightens the fill through `[data-maple-leaf]` so the mark keeps
+     * its contrast on a night panel. */
     function MapleLeaf({ size = 16 }) {
       return h(
         'svg',
         {
           width: size,
           height: size,
-          viewBox: '0 0 24 24',
+          viewBox: LEAF_VIEWBOX,
           'aria-hidden': true,
           focusable: 'false',
+          'data-maple-leaf': '',
           style: { display: 'block' },
         },
-        h('path', {
-          d: 'M12 1.6 14.3 7.1 19.8 5.2 17.6 10.4 22.4 12.2 17.6 14 19.8 19.2 14.3 17.3 12 22.8 9.7 17.3 4.2 19.2 6.4 14 1.6 12.2 6.4 10.4 4.2 5.2 9.7 7.1Z',
-          fill: '#D2762A',
-          stroke: '#8A4A1C',
-          strokeWidth: 1.1,
-          strokeLinejoin: 'round',
-        }),
-        h('path', {
-          d: 'M12 8.6v9.2',
-          fill: 'none',
-          stroke: '#8A4A1C',
-          strokeWidth: 1,
-          strokeLinecap: 'round',
-          opacity: 0.55,
-        }),
+        h('g', { transform: LEAF_TRANSFORM }, h('path', { d: LEAF_PATH, fill: LEAF_COLOR })),
       )
     }
 
@@ -3115,7 +3112,7 @@ window.__ModuleLoader__.load({
           },
           'data-maple-artwork': 'brand',
         },
-        h('span', { 'aria-hidden': true, style: { fontSize: edge * 0.9, lineHeight: 1 } }, '🍁'),
+        h(MapleLeaf, { size: Math.round(edge * 0.92) }),
       )
     }
 
@@ -6318,12 +6315,15 @@ window.__ModuleLoader__.load({
 
       // The hero-only backdrop is tuned on the daylight surfaces; the same
       // image reads far stronger on the dark scheme, so it is dimmed there.
+      // The classic leaf red is also too dark for a night panel, so the mark
+      // switches to its lightened twin in dark mode.
       ctx.effect(() => {
         if (typeof document === 'undefined' || !document.head) return
         const tone = document.createElement('style')
         tone.setAttribute('data-maple-scenery', '')
         tone.textContent =
-          'body[data-ds-dark-theme] img[data-maple-scenery]{filter:saturate(0.9) brightness(0.6)}'
+          'body[data-ds-dark-theme] img[data-maple-scenery]{filter:saturate(0.9) brightness(0.6)}' +
+          `body[data-ds-dark-theme] svg[data-maple-leaf] path{fill:${LEAF_COLOR_NIGHT}}`
         document.head.appendChild(tone)
         return () => tone.remove()
       }, 'maple-story-theme: backdrop tone')

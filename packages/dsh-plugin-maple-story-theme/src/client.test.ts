@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
+import { LEAF_COLOR, LEAF_PATH, LEAF_TRANSFORM, LEAF_VIEWBOX } from './client/brand.js'
 
 /** Minimal `Storage` stand-in; `writeState` only needs getItem/setItem. */
 interface StorageLike {
@@ -1635,8 +1636,27 @@ describe('companions', () => {
       .getStore()
       .set({ mascotAsset: 'heroes/me.gif', assistantAsset: 'heroes/guide.gif', petAsset: null })
     expect(render('conversation.chat.user.before')).toContain(PIXEL)
-    expect(render('sidebar.brand.mark')).toContain('🍁')
+    const brand = render('sidebar.brand.mark')
+    expect(brand).toContain(LEAF_PATH)
+    expect(brand).toContain(LEAF_COLOR)
+    expect(brand).not.toContain('🍁')
     expect(render('conversation.input.overlay')).not.toContain(PIXEL)
+  })
+
+  it('draws the classic leaf from the wordmark geometry at any edge', () => {
+    const { ctx, registrations } = createContext()
+    instance.apply(ctx)
+    const mark = registrations.find((entry) => entry.name === 'sidebar.brand.mark')?.component
+    const small = renderToStaticMarkup(React.createElement(mark as never, { size: 18 }))
+    const large = renderToStaticMarkup(React.createElement(mark as never, { size: 40 }))
+    for (const markup of [small, large]) {
+      expect(markup).toContain(LEAF_PATH)
+      expect(markup).toContain(`viewBox="${LEAF_VIEWBOX}"`)
+      expect(markup).toContain(LEAF_TRANSFORM)
+    }
+    expect(small).toContain('width="17"')
+    expect(large).toContain('width="37"')
+    expect(small).not.toContain('stroke')
   })
 
   it('stands the hero and the chosen monsters on the composer', () => {

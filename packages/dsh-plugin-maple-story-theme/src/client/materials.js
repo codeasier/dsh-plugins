@@ -1,3 +1,5 @@
+import { LEAF_PATH, LEAF_TRANSFORM, LEAF_VIEWBOX } from './brand.js'
+
 /** Skin knobs per scene: frame weight, button lip, gloss, rim glow and
  * the ornament that marks tabs and bullets. */
 const SKINS = Object.freeze({
@@ -223,6 +225,10 @@ function frameArtUrl(material) {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
 }
 
+/** The classic six-lobed leaf as a mask silhouette, cropped to its own box so
+ * `contain` fills the whole 13px slot the ornament rules give it. */
+const LEAF_EMBLEM = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='${LEAF_VIEWBOX}'><g transform='${LEAF_TRANSFORM}'><path d='${LEAF_PATH}'/></g></svg>`
+
 /** Ornament silhouettes, drawn as masks so CSS paints them in any role. */
 function emblem(path) {
   return `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill-rule='evenodd' d='${path}'/></svg>`
@@ -239,7 +245,7 @@ const ORNAMENTS = Object.freeze({
   clock: emblem(
     'M12 1A11 11 0 1 0 12 23A11 11 0 1 0 12 1M12 4A8 8 0 1 1 12 20A8 8 0 1 1 12 4M11 6H13V11L18 14L16 16L11 13Z',
   ),
-  leaf: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 1.6 14.3 7.1 19.8 5.2 17.6 10.4 22.4 12.2 17.6 14 19.8 19.2 14.3 17.3 12 22.8 9.7 17.3 4.2 19.2 6.4 14 1.6 12.2 6.4 10.4 4.2 5.2 9.7 7.1Z'/></svg>",
+  leaf: LEAF_EMBLEM,
   star: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 1.5 14.3 9.7 22.5 12 14.3 14.3 12 22.5 9.7 14.3 1.5 12 9.7 9.7Z'/></svg>",
   snow: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M11 2h2v20h-2z'/><path d='M11 2h2v20h-2z' transform='rotate(60 12 12)'/><path d='M11 2h2v20h-2z' transform='rotate(120 12 12)'/></svg>",
   petal:

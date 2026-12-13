@@ -19,9 +19,11 @@ compatibility range, so it installs, updates, and is versioned independently of
 every other plugin in this repository.
 
 > Unofficial fan theme. It is not affiliated with, endorsed by, or licensed by
-> Nexon. The built-in cast is original artwork; the optional local collection
-> contains MapleStory assets © Nexon and is read from the user's disk, never
-> bundled with or redistributed by this plugin.
+> Nexon. The built-in cast is original artwork; the brand mark redraws the
+> classic six-lobed leaf from the public-domain MapleStory wordmark (below the
+> threshold of originality, and a Nexon trademark used only to label this fan
+> theme). The optional local collection contains MapleStory assets © Nexon and is
+> read from the user's disk, never bundled with or redistributed by this plugin.
 
 ## Install
 
@@ -185,7 +187,7 @@ Appearance control keeps showing the real preference.
   interface, backdrop and gallery. Hover or focus a scene to try it, then click
   to save it. The light/dark preview does not change the host appearance.
   Each section has a reset button alongside the global restore option.
-- **Character artwork.** The sidebar uses 🍁. Choose separate portraits for your
+- **Character artwork.** The sidebar shows the classic MapleStory maple leaf. Choose separate portraits for your
   messages and assistant responses in the gallery. Drag any pet to a position in
   the window; double-click it to return it to the composer or reset all pets
   from Party. Positions are stored locally, independently of outfits.
