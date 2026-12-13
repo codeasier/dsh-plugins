@@ -295,6 +295,23 @@ In OIDC mode, `pnpm release:ci` first checks whether a package that is about to
 publish exists on npm at all. If it does not, the run stops with these
 instructions instead of attempting an OIDC publish that cannot succeed.
 
+That guard only checks the package **name**. A package that exists on npm but
+has no trusted publisher yet still reaches npm, which answers with a bare
+`E404 … PUT https://registry.npmjs.org/@scope%2fname - Not found`. The name
+exists, so the pre-flight check passes; only the OIDC exchange is rejected. Treat
+that 404 as "this package needs a trusted publisher", not as a missing package:
+
+```sh
+gh run view <run-id> --log-failed | grep 'E404'
+# then configure trust for that package and re-run:
+gh workflow run release.yml -f bootstrap=true
+```
+
+Re-dispatching with `-f bootstrap=true` publishes the pending version through
+`NPM_TOKEN` while the trust entry is missing, so a release is never blocked on
+npm account access. The version published that way has no provenance
+attestation; the next OIDC release does.
+
 To temporarily force the token path again, dispatch with `-f bootstrap=true`.
 To disable publishing entirely, remove the `RELEASE_PUBLISH` variable and the
 `NPM_TOKEN` secret; `pnpm release:ci` then exits successfully without
@@ -401,6 +418,7 @@ anything.
 | Leaked secret in a tarball | Rotate the secret, deprecate the version, publish a fixed version. Unpublish only if npm policy allows and no one could have installed it. |
 | Broken CI on `main` | Revert the commit; do not publish from a red `main`. |
 | Version PR conflicts | Close it, let the next push to `main` recreate it; never hand-edit versions in the PR beyond the changeset input. |
+| OIDC publish fails with `E404 … PUT` on a package that exists | The package has no trusted publisher yet. Configure it under [Configure trusted publishing](#configure-trusted-publishing), then re-dispatch `release.yml -f bootstrap=true` to ship the pending version meanwhile. |
 
 npm unpublish is a last resort and is time-limited and disruptive. Prefer
 deprecation plus a fixed release.
