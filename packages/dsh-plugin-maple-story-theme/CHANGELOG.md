@@ -1,5 +1,13 @@
 # @codeasier/dsh-plugin-maple-story-theme
 
+## 0.1.2
+
+### Patch Changes
+
+- 84fdacb: Refresh the settings-page screenshots shipped in `docs/`: they now show the
+  current wardrobe layout with the classic maple leaf header, the equipped-scene
+  preview card and the full eleven-preset grid, in both languages.
+
 ## 0.1.1
 
 ### Patch Changes
