@@ -149,6 +149,10 @@ interface Internals {
   sanitizeState(raw: unknown): State
   sanitizeFontSize(value: unknown): number
   parseFontSizeInput(value: unknown): number | null
+  resolveSessionStatus(
+    ctx: { get(name: string): unknown },
+    uiSession: { readonly sessionStatus?: unknown } | undefined,
+  ): unknown
   fontMetrics(value: unknown): Record<string, string>
   resetOrcaAppearance(state: State): State
   getSharedState(): State
@@ -648,6 +652,41 @@ describe('client bundle', () => {
     expect(source).toContain('onBlur: (event) => settleFontSizeDraft(event.currentTarget.value)')
     expect(source).toContain('const applied = applyFontSize(value)')
     expect(source).toContain('setFontSizeDraft(String(applied ?? state.fontSize))')
+  })
+
+  it('resolves the Session status table across DSH service layouts', () => {
+    const client = loadClient()
+    const { resolveSessionStatus } = client.__internals
+    const status = { getSnapshot: () => new Map(), subscribe: () => () => {} }
+
+    // DSH 0.2.2-rc.2+ provides the nested `uiSession.sessionStatus` service.
+    const nested = {
+      get: (name: string) => (name === 'uiSession.sessionStatus' ? status : undefined),
+    }
+    expect(resolveSessionStatus(nested, {})).toBe(status)
+    expect(resolveSessionStatus(nested, undefined)).toBe(status)
+
+    // Earlier releases exposed the same table as a plain `uiSession` property.
+    expect(resolveSessionStatus({ get: () => undefined }, { sessionStatus: status })).toBe(status)
+
+    // Current releases reject that property without the nested inject entry,
+    // so a missing service must degrade to "no status source" instead of a
+    // failed Client activation.
+    const guarded = {
+      get sessionStatus(): never {
+        throw new Error('cannot get property "uiSession.sessionStatus" without inject')
+      },
+    }
+    let resolved: unknown
+    expect(() => {
+      resolved = resolveSessionStatus({ get: () => undefined }, guarded)
+    }).not.toThrow()
+    expect(resolved).toBeUndefined()
+    expect(resolveSessionStatus({ get: () => undefined }, undefined)).toBeUndefined()
+
+    const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8')
+    expect(source).toContain('const sessionStatus = resolveSessionStatus(ctx, uiSession)')
+    expect(source).not.toContain('uiSession?.sessionStatus')
   })
 
   it('registers a dedicated Orca settings section and icon', () => {

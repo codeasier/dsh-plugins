@@ -6382,12 +6382,37 @@ window.__ModuleLoader__.load({
       'remote.session',
     ]
 
+    /**
+     * Resolve the Session status table across DSH releases.
+     *
+     * DSH 0.2.2-rc.2+ provides it as the nested service `uiSession.sessionStatus`,
+     * which Cordis guards behind its own inject entry, so reading the same name
+     * as a property of `uiSession` throws on current releases. Earlier releases
+     * exposed the table as that plain property. Prefer the service, then fall
+     * back for the older shape without letting the guard fail activation.
+     *
+     * @param ctx — the Client plugin context.
+     * @param uiSession — the optional `uiSession` service.
+     * @returns the status table, or undefined when the composition has none.
+     */
+    function resolveSessionStatus(ctx, uiSession) {
+      const direct = ctx.get('uiSession.sessionStatus')
+      if (direct) return direct
+      if (!uiSession) return undefined
+      try {
+        return uiSession.sessionStatus
+      } catch {
+        return undefined
+      }
+    }
+
     function apply(ctx) {
       const workspaces = ctx.get('workspaces')
       const sessions = ctx.get('sessions')
       const uiSession = ctx.get('uiSession')
       const uiWorkspace = ctx.get('uiWorkspace')
       const layout = ctx.get('layout')
+      const sessionStatus = resolveSessionStatus(ctx, uiSession)
 
       const workspaceSource = {
         getSnapshot: () => workspaces.list.getSnapshot(),
@@ -6397,10 +6422,10 @@ window.__ModuleLoader__.load({
         getSnapshot: () => sessions.list.getSnapshot(),
         subscribe: (listener) => sessions.list.subscribe(listener),
       }
-      const sessionStatusSource = uiSession?.sessionStatus
+      const sessionStatusSource = sessionStatus
         ? {
-            getSnapshot: () => uiSession.sessionStatus.getSnapshot(),
-            subscribe: (listener) => uiSession.sessionStatus.subscribe(listener),
+            getSnapshot: () => sessionStatus.getSnapshot(),
+            subscribe: (listener) => sessionStatus.subscribe(listener),
           }
         : undefined
       const layoutSource = layout
@@ -6534,6 +6559,7 @@ window.__ModuleLoader__.load({
       sanitizeState,
       sanitizeFontSize,
       parseFontSizeInput,
+      resolveSessionStatus,
       fontMetrics,
       resetOrcaAppearance,
       getSharedState,

@@ -200,15 +200,24 @@ shipped sidebar:
 
 | Plugin | DeepSeek Harness | Node.js |
 |---|---|---|
-| `0.1.x` | `>=0.2.2-rc.1 <0.3.0` | `>=22.18.0` |
+| `0.4.x` | `>=0.2.2-rc.1 <0.4.0` | `>=22.18.0` |
 
 The plugin has a Web client half plus a small Host half that resolves repository
 identity. DeepSeek Harness Desktop serves the same Web client and Host services,
-so a Desktop window gets the same sidebar. Verified in the Web client at DSH
-0.2.2-rc.1; see [Verification](#verification).
+so a Desktop window gets the same sidebar. DSH 0.2.2-rc.2 moved the Session
+status table into the nested `uiSession.sessionStatus` service, so the client
+reads that service and keeps a guarded fallback for earlier releases. Verified
+in the Web client at DSH 0.2.2-rc.5 and 0.3.0-rc.1; see
+[Verification](#verification).
 
 ## Verification
 
+- DSH 0.3.0-rc.1 compatibility was exercised in a scratch Web profile served by
+  the Desktop runtime: the Orca sidebar replaced the shipped list with project,
+  pinned, group, and status-dot rows, the Orca-like Settings section opened with
+  its layout choices and the 10–18px size controls, a layout switch and an 18px
+  size applied live, and **Reset appearance** returned the sidebar to monospace
+  10px. The same build still rendered on DSH 0.2.2-rc.5.
 - The three Orca layouts were exercised in a scratch Web profile with real
   workspaces and sessions in light and dark themes. The Orca submenu supported
   pointer and Arrow Left/Right/Escape navigation with focus return. Project
