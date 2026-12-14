@@ -2,6 +2,7 @@ import * as React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { LEAF_COLOR, LEAF_PATH, LEAF_TRANSFORM, LEAF_VIEWBOX } from './client/brand.js'
+import { HUD_CSS } from './client/gauges.js'
 
 /** Minimal `Storage` stand-in; `writeState` only needs getItem/setItem. */
 interface StorageLike {
@@ -1411,9 +1412,16 @@ describe('companions', () => {
     // A static render has not seen a step move yet, so the fill is empty.
     expect(markup).toContain('width:0%')
     // The native chips and context ring repeat these figures, so the HUD hides
-    // them while it is mounted.
+    // them while it is mounted. DSH 0.3 mounts each dock entry in a
+    // [data-slot-item] anchor, so the counters are descendants, not children.
     expect(markup).toContain('[data-composer-stat]')
     expect(markup).toContain('[data-composer-dock]:has([data-maple-hud])')
+    expect(HUD_CSS).toContain(
+      '[data-slot="conversation.composer.dock"]:has([data-maple-hud]) [data-composer-stat]',
+    )
+    expect(HUD_CSS).not.toContain(
+      '[data-slot="conversation.composer.dock"]:has([data-maple-hud]) > [data-composer-stat]',
+    )
     expect(markup).not.toContain('data-low="true"')
 
     delete projections.sessionStats
@@ -1951,6 +1959,7 @@ describe('component skin', () => {
     '.orca-root .orca-session.is-current .orca-session-title',
     '.h_iMMG_page .h_iMMG_header',
     '._root_l4nv8_9 ._header_l4nv8_16 ._row_l4nv8_26 ._leading_l4nv8_52 ._title_l4nv8_104',
+    '._8_ESW_markdown ._8_ESW_compact ._8_ESW_tableScroll ._8_ESW_tableFill ._8_ESW_fenceSeat ._8_ESW_fileLink ._8_ESW_fileMention ._8_ESW_linkIcon',
   ])
   const classOf = internals.createSkinResolver(modules)
 
@@ -1971,6 +1980,12 @@ describe('component skin', () => {
       module: 'SJRB_q',
       name: 'trigger',
     })
+    // DSH 0.3 hashes class names as `_<hash>_<local>`; the hash may contain
+    // an underscore and a digit-leading hash starts with an underscore.
+    expect(internals.readClassToken('_8_ESW_markdown')).toContainEqual({
+      module: '_8_ESW',
+      name: 'markdown',
+    })
     expect(internals.readClassToken('orca-session')).toEqual([{ module: '', name: 'orca-session' }])
   })
 
@@ -1981,6 +1996,10 @@ describe('component skin', () => {
     expect(classOf('permission', 'trigger')).toBe('SJRB_q_trigger')
     expect(classOf('orca', 'session')).toBe('orca-session')
     expect(classOf('disclosure', 'leading')).toBe('_leading_l4nv8_52')
+    expect(classOf('markdown', 'markdown')).toBe('_8_ESW_markdown')
+    expect(classOf('markdown', 'compact')).toBe('_8_ESW_compact')
+    expect(classOf('markdown', 'fileMention')).toBe('_8_ESW_fileMention')
+    expect(classOf('markdown', 'nope')).toBeUndefined()
     expect(classOf('sidebar', 'nope')).toBeUndefined()
     expect(classOf('nope', 'root')).toBeUndefined()
   })
@@ -2065,8 +2084,16 @@ describe('component skin', () => {
       'maple-seat',
     )
     expect(css).toContain('padding-bottom: 124px')
+    expect(css).toContain('[data-slot="conversation.view"] > [data-slot-item] > *')
     expect(css).toContain('@container maple-stack (min-width: 460px)')
     expect(css).toContain('[data-testid="todo-panel"]:only-child button[aria-expanded="false"]')
+    expect(css).toContain(
+      '[data-slot="conversation.input.dock"] > [data-slot-item]:not(:empty) > [data-testid="todo-panel"]:only-child',
+    )
+    expect(css).toContain(
+      '[data-slot="conversation.input.dock"]:has([data-testid="todo-panel"]) + [data-slot="conversation.composer.bar"]',
+    )
+    expect(css).toContain('> [data-slot-item] > [data-testid="todo-panel"]')
     expect(css).toContain(':not(:has([data-maple-pets] [data-kind="monster"]))')
     expect(css).toContain('margin-top:6px')
     const lite = internals.composeSkin(internals.SCENE_FALLBACK, classOfEvery, [], {
@@ -2086,12 +2113,72 @@ describe('component skin', () => {
     const plain = internals.backdropRules(false).map(([, declarations]) => declarations)
     expect(blurred.filter((entry) => entry.includes('backdrop-filter')).length).toBeGreaterThan(3)
     expect(plain.some((entry) => entry.includes('backdrop-filter'))).toBe(false)
-    expect(plain).toHaveLength(blurred.length)
+    // One rule exists only with a blur: the sticky bar's fading edge.
+    expect(blurred.filter((entry) => entry.includes('mask')).length).toBe(1)
+    expect(plain).toHaveLength(blurred.length - 1)
     expect(
       internals
         .backdropRules(true)
         .filter(([selector]) => selector.includes('[data-slot="sidebar"]')),
     ).toHaveLength(1)
+  })
+
+  it('glazes a global panel and the sticky bar of the plugins page', () => {
+    const rules = internals.backdropRules(true)
+    const panel = rules.find(
+      ([selector]) => selector === '[data-global-panel][data-global-panel][data-global-panel]',
+    )
+    const layer = rules.find(([selector]) => selector.includes('::before'))
+    const bar = rules.find(([selector]) => selector.includes('[data-plugin-bar]'))
+    // The glass is a layer behind the page, never a filter on the panel itself:
+    // that would make the panel a backdrop root and hide the rows from the bar.
+    expect(panel?.[1]).toContain('isolation: isolate')
+    expect(panel?.[1]).not.toContain('backdrop-filter')
+    expect(layer?.[0]).toBe('[data-global-panel][data-global-panel][data-global-panel]::before')
+    expect(layer?.[1]).toContain('z-index:-1')
+    expect(layer?.[1]).toContain('var(--m-reading-light),var(--m-glass-flow)')
+    expect(layer?.[1]).toContain('backdrop-filter')
+    expect(bar?.[0]).toBe('[data-plugin-bar][data-plugin-bar][data-plugin-bar]::before')
+    expect(bar?.[1]).toContain('background: transparent')
+    expect(bar?.[1]).not.toContain('backdrop-filter')
+    const scrolled = rules.find(([selector]) => selector.includes('[data-scrolled]'))
+    expect(scrolled?.[0]).toBe(
+      '[data-plugin-bar][data-plugin-bar][data-plugin-bar][data-scrolled]::before',
+    )
+    // Frosted, not filled: an opaque strip would read as a white band over the glass.
+    expect(scrolled?.[1]).toContain('background: transparent')
+    expect(scrolled?.[1]).toContain('backdrop-filter: blur(24px)')
+    expect(scrolled?.[1]).not.toContain('var(--m-glass-card)')
+    expect(scrolled?.[1]).not.toContain('mask')
+    // The fading edge belongs to the collapsing bar only; the collapsed bar
+    // ends at the client's own hairline.
+    const fading = rules.find(([selector]) => selector.includes(':not([data-compact])'))
+    expect(fading?.[0]).toBe(
+      '[data-plugin-bar][data-plugin-bar][data-plugin-bar][data-scrolled]:not([data-compact])::before',
+    )
+    expect(fading?.[1]).toContain('mask: linear-gradient(180deg')
+    const plain = internals.backdropRules(false)
+    expect(plain.find(([selector]) => selector.includes('::before'))?.[1]).not.toContain(
+      'backdrop-filter',
+    )
+    expect(plain.some(([selector]) => selector.includes(':not([data-compact])'))).toBe(false)
+    // Without a blur to hide the rows, the strip falls back to an opaque fill.
+    expect(plain.find(([selector]) => selector.includes('[data-scrolled]'))?.[1]).toContain(
+      'var(--m-glass-card)',
+    )
+    const classOfEvery = internals.createSkinResolver(
+      internals.indexClassNames(selectorsForEveryModule()),
+    )
+    const css = internals.composeSkin(internals.SCENE_FALLBACK, classOfEvery, [], {
+      backdrop: true,
+      blur: true,
+    })
+    expect(css).toContain('[data-global-panel][data-global-panel][data-global-panel] {')
+    expect(css).toContain('[data-global-panel][data-global-panel][data-global-panel]::before {')
+    expect(css).toContain('[data-plugin-bar][data-plugin-bar][data-plugin-bar]::before {')
+    expect(internals.composeSkin(internals.SCENE_FALLBACK, classOfEvery, [], {})).not.toContain(
+      'data-global-panel',
+    )
   })
 
   it('emits only the variables for a page that has none of them', () => {

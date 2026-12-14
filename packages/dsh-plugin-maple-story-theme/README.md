@@ -76,7 +76,8 @@ Appearance control keeps showing the real preference.
   current preset.
 - **Backdrop and glass.** A chosen map or wallpaper can cover the whole window:
   a fixed layer behind the app, with the sidebar, the conversation, the
-  composer, the header and the right sidebar turned into translucent glass
+  composer, the header, the right sidebar and the client's global pages (Plugins,
+  Plugin market and the like) turned into translucent glass
   panels that blur it (`backdrop-filter`). A soft vignette and a top/bottom
   gradient scrim sit on the wallpaper. Four sliders in the **Backdrop and glass**
   panel apply live: wallpaper blur (0–32 px, default 14), scrim strength (0–80 %, default
@@ -250,7 +251,12 @@ redistributed or sold.
 
 | Plugin | DeepSeek Harness | Node.js |
 |---|---|---|
-| `0.1.x` | `>=0.2.2-rc.5 <0.3.0` | `>=22.18.0` |
+| `0.1.x` | `>=0.2.2-rc.5 <0.4.0` | `>=22.18.0` |
+
+DeepSeek Harness 0.3 wraps each list-slot entry in a `[data-slot-item]`
+anchor; the theme's dock, task rail, pet gutter and Markdown selectors accept
+both the 0.2.x and 0.3.x layouts. Verified against the 0.2.2-rc.5 DOM and the
+0.3.0-rc.1 slot layout in a rendered fixture.
 
 ## Develop
 

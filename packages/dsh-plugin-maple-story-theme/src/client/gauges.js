@@ -1,6 +1,8 @@
 export const HUD_CSS = `
-/* Keep the host counters available when the HUD is unmounted. */
-[data-slot="conversation.composer.dock"]:has([data-maple-hud]) > [data-composer-stat],
+/* Keep the host counters available when the HUD is unmounted. The client
+   mounts each dock entry in a [data-slot-item] anchor, so match descendants
+   instead of direct children to cover both the old and the wrapped outlet. */
+[data-slot="conversation.composer.dock"]:has([data-maple-hud]) [data-composer-stat],
 [data-composer-dock]:has([data-maple-hud]) > span:has(> button[aria-haspopup="dialog"]),
 [data-composer-dock]:has([data-maple-hud]) > .JObwrW_root { display: none; }
 [data-maple-hud], [data-maple-tip] {

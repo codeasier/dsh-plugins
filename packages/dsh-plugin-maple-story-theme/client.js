@@ -854,6 +854,12 @@ window.__ModuleLoader__.load({
         if (parts[0] === '' && /^\d+$/.test(parts[parts.length - 1])) {
           readings.push({ module: parts[parts.length - 2], name: parts[1] })
         }
+        // Newer client builds prefix each class with its hash (`_8_ESW_markdown`):
+        // the hash can contain underscores and a digit-leading hash gains a
+        // leading underscore. The local name is the final segment.
+        if (/^[A-Za-z_-]/.test(parts[parts.length - 1])) {
+          readings.push({ module: parts.slice(0, -1).join('_'), name: parts[parts.length - 1] })
+        }
       }
       return readings
     }
