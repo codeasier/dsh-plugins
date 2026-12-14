@@ -443,6 +443,55 @@ function backdropRules(blur) {
       tripleAttributes('[data-conversation-scroll]'),
       `background:var(--m-reading-light),var(--m-glass-flow);${glass}`,
     ],
+    // A global panel (Plugins, Plugin market, and every other page the client
+    // mounts into its `main` slot) replaces the conversation but keeps the
+    // same transparent main area, so its text would sit straight on the
+    // picture. The layout marks that state with `data-global-panel` on the
+    // main panel; give it the reading glass so those pages stay legible.
+    //
+    // The glass is a layer behind the page, not a filter on the panel itself.
+    // A `backdrop-filter` on the panel makes it a backdrop root, and a nested
+    // filter inside it (the sticky bar below) then cannot see the rows that
+    // scroll under it. It would also turn the panel into the containing block
+    // for the page's fixed elements. The layer avoids both.
+    [tripleAttributes('[data-global-panel]'), 'position: relative; isolation: isolate;'],
+    [
+      `${tripleAttributes('[data-global-panel]')}::before`,
+      'content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;' +
+        `background:var(--m-reading-light),var(--m-glass-flow);${glass}`,
+    ],
+    // The Plugins page's sticky bar paints its strip with the base background,
+    // which the frame-wide backdrop makes transparent, so rows scrolling under
+    // it would collide with the tabs. At rest the strip stays transparent and
+    // unblurred, so the header shares the panel glass without a seam. Once the
+    // page scrolls (`data-scrolled`) the strip frosts what passes beneath with
+    // a strong blur, so the bar reads as the same glass as the page instead of
+    // an opaque band. While the bar is still collapsing it fades out at its
+    // lower edge, where no border marks it; the collapsed bar ends at the
+    // client's own hairline and keeps the frost to the edge. Performance mode
+    // has no blur to hide the rows, so there the strip falls back to the card
+    // glass.
+    [
+      tripleAttributes('[data-plugin-bar]::before'),
+      'background: transparent; transition: background-color 160ms ease;',
+    ],
+    [
+      `${tripleAttributes('[data-plugin-bar]')}[data-scrolled]::before`,
+      blur
+        ? 'background: transparent;' +
+          ' -webkit-backdrop-filter: blur(24px) saturate(1.12);' +
+          ' backdrop-filter: blur(24px) saturate(1.12);'
+        : 'background: var(--m-glass-card);',
+    ],
+    ...(blur
+      ? [
+          [
+            `${tripleAttributes('[data-plugin-bar]')}[data-scrolled]:not([data-compact])::before`,
+            ' -webkit-mask: linear-gradient(180deg, #000 calc(100% - 14px), transparent);' +
+              ' mask: linear-gradient(180deg, #000 calc(100% - 14px), transparent);',
+          ],
+        ]
+      : []),
     [
       tripleAttributes('[data-composer-card]'),
       `background: var(--m-facets),var(--m-reflection),linear-gradient(180deg, var(--m-glass-card-hi), var(--m-glass-card));${glass}`,
@@ -484,21 +533,26 @@ const PRESS_RULES = [
 
 // A single collapsed task rail can share its row with the hero. Keep the
 // regular clearance for a patrol, expanded tasks and additional dock panels.
+// Newer clients mount every dock entry in a [data-slot-item] anchor, so the
+// rail is either the outlet's only child or its only non-empty slot item.
 function compactTaskCss(stack) {
   const dock = '[data-slot="conversation.input.dock"]'
   const task = '[data-testid="todo-panel"]'
-  const solo = `${stack}:has(> ${dock} > ${task}:only-child button[aria-expanded="false"]):has([data-maple-pets]):not(:has([data-maple-pets] [data-kind="monster"]))`
+  const item = '[data-slot-item]'
+  const pet = ':has([data-maple-pets]):not(:has([data-maple-pets] [data-kind="monster"]))'
+  const soloOld = `${stack}:has(> ${dock} > ${task}:only-child button[aria-expanded="false"])${pet}`
+  const soloNew = `${stack}:has(> ${dock} > ${item}:not(:empty) > ${task}:only-child button[aria-expanded="false"]):not(:has(> ${dock} > ${item}:not(:empty) ~ ${item}:not(:empty)))${pet}`
   return `
 ${stack}:has([data-maple-pets]) { container: maple-stack / inline-size; }
 @container maple-stack (min-width: 460px) {
-  ${solo} > ${dock} > ${task} {
+  ${soloOld} > ${dock} > ${task}, ${soloNew} > ${dock} > ${item} > ${task} {
     width:calc(100% - 2 * var(--dsh-composer-side-clearance,16px) - 4 * var(--dsh-composer-dock-inset,8px) - 56px);
     max-width:calc(var(--dsh-chat-content-width,748px) - 56px);translate:28px 0;
   }
-  ${solo} > [data-slot="conversation.composer.bar"] > :has([data-maple-pets]) { margin-top:6px; }
-  ${solo} [data-maple-pets] .m-pet[data-kind="hero"] { left:6px;width:52px; }
-  ${solo} [data-maple-pets] .m-pet-body > :is(img,svg) { width:100%;height:46px;object-fit:contain;object-position:center bottom; }
-  ${solo} [data-maple-pets] .m-pet-bubble { left:100%;bottom:54%;margin:0;scale:.85; }
+  ${soloOld} > [data-slot="conversation.composer.bar"] > :has([data-maple-pets]), ${soloNew} > [data-slot="conversation.composer.bar"] > :has([data-maple-pets]) { margin-top:6px; }
+  ${soloOld} [data-maple-pets] .m-pet[data-kind="hero"], ${soloNew} [data-maple-pets] .m-pet[data-kind="hero"] { left:6px;width:52px; }
+  ${soloOld} [data-maple-pets] .m-pet-body > :is(img,svg), ${soloNew} [data-maple-pets] .m-pet-body > :is(img,svg) { width:100%;height:46px;object-fit:contain;object-position:center bottom; }
+  ${soloOld} [data-maple-pets] .m-pet-bubble, ${soloNew} [data-maple-pets] .m-pet-bubble { left:100%;bottom:54%;margin:0;scale:.85; }
 }
 `
 }
@@ -508,12 +562,16 @@ ${stack}:has([data-maple-pets]) { container: maple-stack / inline-size; }
  * sheds its corner ornament. */
 const PET_RULES = [
   // Both slots use display:contents. Reserve headroom on the actual composer
-  // only if a task panel and a companion are present at the same time.
+  // only if a task panel and a companion are present at the same time. Match
+  // descendants because newer clients wrap each entry in a [data-slot-item].
   [
-    '[data-slot="conversation.input.dock"]:has(> [data-testid="todo-panel"]) + [data-slot="conversation.composer.bar"] > :has([data-maple-pets]), [data-slot="conversation.input.dock"]:has(> {goal.bar}) + [data-slot="conversation.composer.bar"] > :has([data-maple-pets]), [data-slot="conversation.input.dock"]:has(> {queue.panel}) + [data-slot="conversation.composer.bar"] > :has([data-maple-pets])',
+    '[data-slot="conversation.input.dock"]:has([data-testid="todo-panel"]) + [data-slot="conversation.composer.bar"] > :has([data-maple-pets]), [data-slot="conversation.input.dock"]:has({goal.bar}) + [data-slot="conversation.composer.bar"] > :has([data-maple-pets]), [data-slot="conversation.input.dock"]:has({queue.panel}) + [data-slot="conversation.composer.bar"] > :has([data-maple-pets])',
     'margin-top:100px;',
   ],
-  [`${tripleAttributes('[data-slot="conversation.view"]')} > *`, 'padding-bottom: 124px;'],
+  [
+    `${tripleAttributes('[data-slot="conversation.view"]')} > *, ${tripleAttributes('[data-slot="conversation.view"]')} > [data-slot-item] > *`,
+    'padding-bottom: 124px;',
+  ],
   [`${tripleAttributes('[data-composer-card]')}::before`, 'content: none;'],
   // On the blank-session screen the workspace and preset chips sit right
   // above the composer, so the composer takes a top band for the sprites.
