@@ -197,6 +197,8 @@ interface ClientInternals {
   SKIN_MODULES: Record<string, readonly string[] | { prefix: string; members: readonly string[] }>
   SKIN_RULES: readonly SkinRule[]
   CHAT_RINGS: readonly string[]
+  RING_GROUPS: readonly { id: string; rings: readonly string[] }[]
+  RING_IDS: readonly string[]
   RING_VARS: readonly string[]
   ringVariables(id: string): Record<string, string>
   ringPreviewCss(): string
@@ -1263,6 +1265,8 @@ describe('preferences', () => {
       })
     expect(read({ theme: 'elnath' }).ring).toBe('none')
     expect(read({ theme: 'elnath', ring: 'leaf' }).ring).toBe('leaf')
+    expect(read({ theme: 'elnath', ring: 'say' }).ring).toBe('say')
+    expect(read({ theme: 'elnath', ring: 'smega' }).ring).toBe('smega')
     expect(read({ theme: 'elnath', ring: 'ruby' }).ring).toBe('none')
   })
 
@@ -1827,7 +1831,13 @@ describe('render', () => {
     expect(markup.match(/data-maple-page="/g)).toHaveLength(7)
     expect(markup).toContain('data-maple-page="outfits"')
     expect(markup).toContain('data-maple-page="rings"')
-    expect(markup.match(/data-maple-choice="/g)).toHaveLength(18)
+    expect(markup.match(/data-maple-choice="/g)).toHaveLength(11 + internals.CHAT_RINGS.length)
+    expect(markup).toContain('settings.ringGroup.plain')
+    expect(markup).toContain('settings.ringGroup.chat')
+    expect(markup).toContain('settings.ringGroup.scene')
+    expect(markup).toContain('data-maple-ring="say"')
+    expect(markup).toContain('data-maple-ring="smega"')
+    expect(markup).toContain('data-maple-ring="leaf"')
     expect(markup).toContain('data-maple-preview=')
     expect(markup.match(/type="range"/g)).toHaveLength(4)
     expect(markup).not.toContain('settings.backdropOffHint')
@@ -2171,12 +2181,15 @@ describe('component skin', () => {
     expect(css).toContain(
       '.AkCqbG_userRow.AkCqbG_userRow.AkCqbG_userRow [data-maple-avatar] { grid-column: 3; grid-row: 2; align-self: end; }',
     )
-    // The bubble has a clean speech corner driven by the ring layer, not a
-    // loose pseudo-element tail; its two studs belong to the ring frame.
+    // The plain bubble has a clean speech corner driven by the ring layer;
+    // the two stud slots belong to the ring frame, and classic chat rings
+    // may use the bottom-right slot for a short speech tail.
     expect(css).toContain(
       '[data-message-bubble][data-message-bubble][data-message-bubble] { position:relative;border:var(--m-ring-border,',
     )
-    expect(css).toContain('border-bottom-right-radius:var(--m-ring-corner,5px)')
+    expect(css).toContain(
+      'border-bottom-right-radius:var(--m-ring-corner,var(--m-bubble-corner,5px))',
+    )
     expect(css).toContain(
       '[data-message-bubble][data-message-bubble][data-message-bubble]::before {',
     )
@@ -2245,19 +2258,28 @@ describe('component skin', () => {
     )
     expect(css).toContain('.RZvdfa_answer.RZvdfa_answer.RZvdfa_answer::before { content: "A";')
     expect(css).toContain('.RZvdfa_header.RZvdfa_header.RZvdfa_header {')
+    expect(css).toContain('color: color-mix(in srgb, var(--m-brand) 80%, var(--m-ink))')
     expect(css).toContain('border-inline-start: 3px solid var(--m-brand)')
     expect(css).toContain(
       '@media (hover: hover) { .RZvdfa_action.RZvdfa_action.RZvdfa_action:hover {',
     )
   })
 
-  it('equips a chat ring on the bubble frame', () => {
-    expect(internals.CHAT_RINGS).toEqual(['none', 'leaf', 'snow', 'petal', 'star', 'clock', 'neon'])
+  it('equips the classic chat bubbles and the scene rings', () => {
+    expect(internals.RING_GROUPS.map((group) => [group.id, [...group.rings]])).toEqual([
+      ['plain', ['none']],
+      ['chat', ['say', 'whisper', 'party', 'friend', 'guild', 'alliance', 'megaphone', 'smega']],
+      ['scene', ['leaf', 'snow', 'petal', 'star', 'clock', 'neon']],
+    ])
+    expect(internals.RING_IDS).toEqual(internals.RING_GROUPS.flatMap((group) => group.rings))
+    expect(internals.CHAT_RINGS).toEqual(internals.RING_IDS)
+    expect(new Set(internals.RING_IDS).size).toBe(internals.RING_IDS.length)
     const plain = internals.ringVariables('none')
     expect(Object.keys(plain).sort()).toEqual([...internals.RING_VARS].sort())
     expect(plain['--m-ring-jewel-color']).toBe('transparent')
+    expect(plain['--m-ring-outline']).toBe('var(--m-edge, #c9aa86)')
     expect(internals.ringVariables('missing')).toEqual(plain)
-    for (const id of internals.CHAT_RINGS) {
+    for (const id of internals.RING_IDS) {
       const vars = internals.ringVariables(id) as Record<string, string>
       expect(Object.keys(vars).sort(), id).toEqual([...internals.RING_VARS].sort())
       for (const [name, value] of Object.entries(vars)) {
@@ -2266,10 +2288,24 @@ describe('component skin', () => {
       if (id === 'none') continue
       expect(vars['--m-ring-border'], id).not.toBe(plain['--m-ring-border'])
       expect(vars['--m-ring-fill'], id).not.toBe(plain['--m-ring-fill'])
+      expect(vars['--m-ring-outline'], id).not.toBe(plain['--m-ring-outline'])
       expect(vars['--m-ring-jewel-mask'], id).toContain('data:image/svg+xml')
       expect(vars['--m-ring-jewel-color'], id).not.toBe('transparent')
       expect(vars['--m-ring-crest-mask'], id).toContain('data:image/svg+xml')
     }
+    // The six speech channels fill the bottom-right stud with a speech tail
+    // that matches the bubble's low gradient stop. The two broadcast rings
+    // keep the slot for a signal/star mark and draw a top strip instead.
+    for (const id of ['say', 'whisper', 'party', 'friend', 'guild', 'alliance']) {
+      const vars = internals.ringVariables(id) as Record<string, string>
+      expect(vars['--m-ring-jewel-color'], id).toBe('var(--m-ring-tail)')
+      expect(vars['--m-ring-jewel-filter'], id).toContain('drop-shadow(1.5px 0 0')
+    }
+    expect(internals.ringVariables('megaphone')['--m-ring-fill']).toContain('#bf3a2c 0 5px')
+    expect(internals.ringVariables('smega')['--m-ring-fill']).toContain('#1f5fa6 0 6px')
+    expect(internals.ringVariables('party')['--m-ring-fill']).toContain(
+      'var(--m-ring-fill-top, 84%)',
+    )
     const preview = internals.ringPreviewCss()
     expect(preview).toContain('.m-ring-sample {')
     expect(preview).toContain('.m-ring-sample::before {')
@@ -2366,10 +2402,13 @@ describe('component skin', () => {
     expect(dropped).toEqual([])
     expect(css).toContain('backdrop-filter: blur(var(--m-blur))')
     expect(css).toContain('[data-slot="sidebar"][data-slot="sidebar"][data-slot="sidebar"]')
+    expect(css).toContain(
+      '.M0x_sidebarCol.M0x_sidebarCol.M0x_sidebarCol { background:var(--m-side-light),var(--m-glass-sidebar);',
+    )
     expect(css).toContain('[data-conversation-scroll][data-conversation-scroll]')
     expect(css).toContain('background:var(--m-inlay),var(--m-cap),var(--m-plate-fill)')
     expect(css).toContain(
-      'background:var(--m-ring-fill,var(--m-corner,none),linear-gradient(165deg',
+      'background:var(--m-ring-fill,var(--m-bubble-fill,var(--m-corner,none),linear-gradient(165deg',
     )
     expect(css).toContain('background:var(--m-inlay),var(--m-corner),var(--m-reflection)')
     expect(css).toContain('background:var(--m-inlay),var(--m-cap),var(--m-paper)')
@@ -2380,6 +2419,9 @@ describe('component skin', () => {
     expect(css).not.toContain('border-image: var(--m-frame-art)')
     expect(css).toContain('var(--m-reading-light),var(--m-glass-flow)')
     expect(css).toContain('var(--m-side-light),var(--m-glass-sidebar)')
+    expect(css).toContain(
+      '[data-conversation-tabs] button[role="tab"][aria-selected="true"] { color: color-mix(in srgb, var(--m-brand) 78%, var(--m-ink)); font-weight: 700; }',
+    )
     expect(css).toContain(':not(:hover):not(:focus-within):not(:has([aria-expanded="true"]))')
     expect(css).toContain('var(--m-sill),var(--m-halo)')
     expect(css).toContain('var(--m-code)')
@@ -2556,6 +2598,71 @@ describe('component skin', () => {
           `${scene.id} ${mode} plate`,
         ).toBeGreaterThanOrEqual(4.5)
       }
+    }
+  })
+
+  it('keeps the real plate and Go gradient stops readable in both modes', () => {
+    for (const scene of internals.ALL_SCENES) {
+      for (const mode of ['light', 'dark'] as const) {
+        const vars = internals.skinVariables(scene, mode)
+        const label = `${scene.id} ${mode}`
+        for (const stop of ['--m-plate-1', '--m-plate-2']) {
+          expect(vars[stop], `${label} ${stop}`).toMatch(HEX)
+          expect(
+            contrast(vars['--m-plate-ink'] ?? '', vars[stop] ?? ''),
+            `${label} ${stop}`,
+          ).toBeGreaterThanOrEqual(4.5)
+        }
+        for (const stop of ['--m-go-1', '--m-go-2']) {
+          expect(vars[stop], `${label} ${stop}`).toMatch(HEX)
+          expect(
+            contrast(vars['--m-go-ink'] ?? '', vars[stop] ?? ''),
+            `${label} ${stop}`,
+          ).toBeGreaterThanOrEqual(4.5)
+        }
+      }
+    }
+  })
+
+  it('keeps links and focus rings legible on tinted scene surfaces', () => {
+    for (const scene of internals.ALL_SCENES) {
+      for (const mode of ['light', 'dark'] as const) {
+        const role = scene[mode]
+        for (const [fg, bg, minimum] of [
+          ['brandText', 'brandSoft', 4.5],
+          ['brandText', 'bubble', 4.5],
+          ['brandText', 'sunken', 4.5],
+          ['brandText', 'sidebar', 4.5],
+          ['ring', 'bubble', 3],
+          ['ring', 'sunken', 3],
+          ['ring', 'sidebar', 3],
+        ] as const) {
+          expect(
+            contrast(role[fg] ?? '', role[bg] ?? ''),
+            `${scene.id} ${mode} ${fg}/${bg}`,
+          ).toBeGreaterThanOrEqual(minimum)
+        }
+      }
+    }
+  })
+
+  it('finishes each scene bubble and wires its frame and ring shares', () => {
+    for (const scene of internals.ALL_SCENES) {
+      const skin = internals.SKINS[scene.id]
+      const light = internals.skinVariables(scene, 'light')
+      const dark = internals.skinVariables(scene, 'dark')
+      expect(light['--m-frame'], scene.id).toBe(`${skin?.frame}px solid var(--m-edge)`)
+      expect(light['--m-bubble-border'], scene.id).toMatch(
+        new RegExp(`^${skin?.frame}px solid #[0-9A-Fa-f]{6}$`),
+      )
+      expect(light['--m-bubble-corner'], scene.id).toMatch(/^\d+px$/)
+      expect(light['--m-bubble-fill'], scene.id).toContain('var(--m-corner, none)')
+      expect(light['--m-bubble-fill'], scene.id).toContain('linear-gradient(165deg')
+      expect(light['--m-bubble-shadow'], scene.id).toContain('var(--m-glow-shadow)')
+      expect(light['--m-ring-fill-top'], scene.id).toBe('72%')
+      expect(light['--m-ring-fill-bottom'], scene.id).toBe('70%')
+      expect(dark['--m-ring-fill-top'], scene.id).toBe('86%')
+      expect(dark['--m-ring-fill-bottom'], scene.id).toBe('84%')
     }
   })
 

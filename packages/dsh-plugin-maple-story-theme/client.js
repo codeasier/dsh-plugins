@@ -42,7 +42,14 @@ import {
   SKINS,
 } from './src/client/materials.js'
 import { boundedMap, keyedListeners, trimAssets } from './src/client/resources.js'
-import { CHAT_RINGS, RING_VARS, ringPreviewCss, ringVariables } from './src/client/rings.js'
+import {
+  CHAT_RINGS,
+  RING_GROUPS,
+  RING_IDS,
+  RING_VARS,
+  ringPreviewCss,
+  ringVariables,
+} from './src/client/rings.js'
 import {
   ALL_SCENES,
   SCENE_BY_ID,
@@ -1041,20 +1048,35 @@ window.__ModuleLoader__.load({
       const light = mode === 'light'
       const ink = role.ink
       const { frame, lip, glow } = skin
+      // Each scene's plain bubble inherits the frame weight, a brand-tinted
+      // outline, a speech corner taken from its radius scale, a gloss streak
+      // from its finish and the same halo as its windows. Rings override all
+      // of these, so equipping one never mixes the two finishes.
+      const bubbleCorner = Math.max(3, Math.min(10, Math.round(scene.geometry.radii[1] * 0.8)))
+      const bubbleBorder = blendHex(role.brand, light ? 38 : 42, ink)
+      const sheen = light
+        ? Math.min(0.34, Number((skin.gloss[0] * 0.6).toFixed(2)))
+        : Math.min(0.16, Number((skin.gloss[1] * 0.55).toFixed(2)))
+      const goInk = inkOn(role.accent)
+      const goLight = blendHex(role.accent, 78, '#FFFFFF')
+      const goDark = light
+        ? blendHex(role.accent, 84, '#000000')
+        : blendHex(role.accent, 80, role.sunken)
       return {
         ...surfaceTokens(scene, mode),
         '--m-ink': ink,
-        '--m-ink-2': rgba(ink, 0.32),
+        '--m-ink-2': rgba(ink, light ? 0.56 : 0.42),
         '--m-ink-3': rgba(ink, 0.2),
         '--m-ink-soft': role.inkSoft,
         '--m-brand': role.brand,
         '--m-fw': `${frame}px`,
         '--m-lip': `${lip}px`,
-        '--m-frame': '1px solid var(--m-edge)',
+        '--m-frame': `${frame}px solid var(--m-edge)`,
         '--m-gloss': String(skin.gloss[light ? 0 : 1]),
         '--m-bevel': `inset 0 1px 0 rgba(255, 255, 255, ${light ? 0.8 : 0.1}), inset 0 -1px 0 rgba(0, 0, 0, ${light ? 0.12 : 0.34})`,
         '--m-bevel-lo': `inset 0 1px 0 rgba(255, 255, 255, ${light ? 0.55 : 0.12})`,
         '--m-slot-bevel': `inset 0 1px 0 rgba(0, 0, 0, ${light ? 0.14 : 0.4}), inset 0 -1px 0 rgba(255, 255, 255, ${light ? 0.8 : 0.08}), 0 0 0 1px ${rgba(ink, 0.2)}`,
+        '--m-polish': `inset 0 1px rgba(255, 255, 255, ${light ? Number((0.55 + skin.gloss[0] * 0.65).toFixed(2)) : Number((0.06 + skin.gloss[1] * 0.45).toFixed(2))}), inset 0 -2px ${role.brand}15`,
         '--m-lip-shadow':
           lip > 0 ? `0 ${lip}px 0 ${rgba(role.shadow, 0.23)}` : '0 0 0 0 transparent',
         '--m-glow-shadow':
@@ -1062,7 +1084,7 @@ window.__ModuleLoader__.load({
             ? `0 0 0 1px ${rgba(role.brand, Number((glow * 0.45).toFixed(2)))}, 0 0 ${Math.round(8 + glow * 10)}px ${rgba(role.brand, Number((glow * 0.4).toFixed(2)))}`
             : '0 0 0 0 transparent',
         '--m-drop': rgba(role.shadow, light ? 0.22 : 0.5),
-        '--m-plate-1': light ? mix(role.brand, 76, '#FFFFFF') : role.brandHover,
+        '--m-plate-1': light ? role.brand : role.brandHover,
         '--m-plate-2': light ? role.brandHover : role.brand,
         '--m-plate-ink': role.onBrand,
         '--m-plate-soft': mix(role.brand, light ? 10 : 16, role.surface),
@@ -1072,9 +1094,20 @@ window.__ModuleLoader__.load({
         '--m-slot': role.sunken,
         '--m-bubble': role.bubble,
         '--m-bubble-hi': role.bubbleHi,
-        '--m-go-1': mix(role.accent, 78, '#FFFFFF'),
-        '--m-go-2': light ? mix(role.accent, 84, '#000000') : mix(role.accent, 80, role.sunken),
-        '--m-go-ink': inkOn(role.accent),
+        // Ring fills mix their channel accent into the scene bubble. Daylight
+        // carries more of the accent; dark mode keeps a larger share of the
+        // scene bubble so inherited light ink stays readable.
+        '--m-ring-fill-top': light ? '72%' : '86%',
+        '--m-ring-fill-bottom': light ? '70%' : '84%',
+        '--m-bubble-border': `${frame}px solid ${bubbleBorder}`,
+        '--m-bubble-corner': `${bubbleCorner}px`,
+        '--m-bubble-fill':
+          `var(--m-corner, none), linear-gradient(115deg, transparent 34%, rgba(255, 255, 255, ${sheen}) 46%, transparent 60%), ` +
+          'linear-gradient(165deg, var(--m-bubble-hi), var(--m-bubble) 80%)',
+        '--m-bubble-shadow': 'var(--m-polish), var(--m-sill), var(--m-float), var(--m-glow-shadow)',
+        '--m-go-1': goInk === '#FFFFFF' ? role.accent : goLight,
+        '--m-go-2': goInk === '#FFFFFF' ? goDark : role.accent,
+        '--m-go-ink': goInk,
         '--m-gold': light ? '#D9A520' : '#FFD257',
         '--m-frame-art': frameArtUrl(FRAME_MATERIALS[scene.id] ?? 'wood'),
         '--m-plate-fill': `${sceneWeave(scene)} left bottom repeat-x, linear-gradient(180deg, var(--m-plate-1), var(--m-plate-2))`,
@@ -1337,10 +1370,10 @@ window.__ModuleLoader__.load({
       'settings.sceneStyle.kerning': 'Round · neon rim',
       'settings.sceneStyle.elnath': 'Crystal · frost',
       'settings.sceneStyle.sakura': 'Round · soft',
-      'settings.sceneStyle.town-henesys': 'Round · timber',
+      'settings.sceneStyle.town-henesys': 'Squircle · timber',
       'settings.sceneStyle.town-ellinia': 'Scoop · moss',
-      'settings.sceneStyle.town-orbis': 'Bevel · gilt',
-      'settings.sceneStyle.town-ludibrium': 'Round · toy',
+      'settings.sceneStyle.town-orbis': 'Crystal · gilt',
+      'settings.sceneStyle.town-ludibrium': 'Squircle · toy',
       'settings.sceneStyle.town-time': 'Notch · bronze',
       'settings.sceneLinked': 'Preset backdrop',
       'settings.sceneCustom': 'Custom backdrop',
@@ -1403,10 +1436,21 @@ window.__ModuleLoader__.load({
       'settings.avatarHint': 'Show my portrait below-right of sent messages.',
       'settings.rings.title': 'Chat bubble rings',
       'settings.rings.hint':
-        'Wear a ring to change the frame around your own messages. The previews use the current scene colors.',
+        'Classic rings echo the channels of old MapleStory chat; scene rings dress the bubble with the current scene’s ornaments. Previews use the current scene colors.',
       'settings.rings.sample': 'Hi there!',
       'settings.rings.needSkin': 'Turn on the deep component skin to show rings on your messages.',
+      'settings.ringGroup.plain': 'Plain bubble',
+      'settings.ringGroup.chat': 'Classic chat bubbles',
+      'settings.ringGroup.scene': 'Scene rings',
       'settings.ring.none': 'No ring',
+      'settings.ring.say': 'Say bubble',
+      'settings.ring.whisper': 'Whisper bubble',
+      'settings.ring.party': 'Party bubble',
+      'settings.ring.friend': 'Friend bubble',
+      'settings.ring.guild': 'Guild bubble',
+      'settings.ring.alliance': 'Alliance bubble',
+      'settings.ring.megaphone': 'Megaphone',
+      'settings.ring.smega': 'Super Megaphone',
       'settings.ring.leaf': 'Maple ring',
       'settings.ring.snow': 'Snow crystal ring',
       'settings.ring.petal': 'Blossom ring',
@@ -1414,6 +1458,16 @@ window.__ModuleLoader__.load({
       'settings.ring.clock': 'Clockwork ring',
       'settings.ring.neon': 'Neon ring',
       'settings.ringHint.none': 'The plain bubble, with a tidy speech corner.',
+      'settings.ringHint.say': 'Cream face, ink outline and a small down-right speech tail.',
+      'settings.ringHint.whisper': 'Rose dashed rim, a wavy hush and a short secret tail.',
+      'settings.ringHint.party': 'Azure double rim with a party pennant and a blue tail.',
+      'settings.ringHint.friend': 'Mint soft corner, a heart crest and a teal tail.',
+      'settings.ringHint.guild': 'Emerald bevel with gold piping and a guild shield.',
+      'settings.ringHint.alliance': 'Amber and bronze double rim, a crown crest and a gold tail.',
+      'settings.ringHint.megaphone':
+        'Vermilion broadcast strip with a speaker crest and signal waves.',
+      'settings.ringHint.smega':
+        'Royal-blue world broadcast with gold trim, a speaker crest and a star spark.',
       'settings.ringHint.leaf': 'Crimson band and gold piping with maple-leaf studs.',
       'settings.ringHint.snow': 'Frosted ice band with snowflake studs.',
       'settings.ringHint.petal': 'Soft pink band with blossom petals.',
@@ -1619,10 +1673,10 @@ window.__ModuleLoader__.load({
       'settings.sceneStyle.kerning': '圆角 · 霓虹冷光',
       'settings.sceneStyle.elnath': '晶面 · 冰霜',
       'settings.sceneStyle.sakura': '大圆角 · 柔雾',
-      'settings.sceneStyle.town-henesys': '圆角 · 木纹',
+      'settings.sceneStyle.town-henesys': '方圆 · 木纹',
       'settings.sceneStyle.town-ellinia': '叶形切角 · 苔色',
-      'settings.sceneStyle.town-orbis': '斜切 · 鎏金',
-      'settings.sceneStyle.town-ludibrium': '圆角 · 积木',
+      'settings.sceneStyle.town-orbis': '晶面 · 鎏金',
+      'settings.sceneStyle.town-ludibrium': '方圆 · 积木',
       'settings.sceneStyle.town-time': '锐角 · 古铜',
       'settings.sceneLinked': '预设背景',
       'settings.sceneCustom': '自定义背景',
@@ -1676,10 +1730,21 @@ window.__ModuleLoader__.load({
       'settings.avatarHint': '在我发送的消息右下侧显示我的形象。',
       'settings.rings.title': '聊天框戒指',
       'settings.rings.hint':
-        '佩戴不同戒指，你自己发出的消息气泡外框会换成对应样式；预览使用当前场景颜色。',
+        '经典组参考冒险岛旧版聊天的各个频道；场景组用当前场景的饰物装点气泡。预览使用当前场景配色。',
       'settings.rings.sample': '你好呀！',
       'settings.rings.needSkin': '开启深度组件皮肤后，戒指才会显示在消息气泡上。',
+      'settings.ringGroup.plain': '原版气泡',
+      'settings.ringGroup.chat': '经典聊天气泡',
+      'settings.ringGroup.scene': '场景戒指',
       'settings.ring.none': '无戒指',
+      'settings.ring.say': '普通聊天',
+      'settings.ring.whisper': '悄悄话',
+      'settings.ring.party': '组队聊天',
+      'settings.ring.friend': '好友聊天',
+      'settings.ring.guild': '公会聊天',
+      'settings.ring.alliance': '联盟聊天',
+      'settings.ring.megaphone': '喇叭',
+      'settings.ring.smega': '超级喇叭',
       'settings.ring.leaf': '枫叶戒',
       'settings.ring.snow': '雪花戒',
       'settings.ring.petal': '樱花戒',
@@ -1687,6 +1752,14 @@ window.__ModuleLoader__.load({
       'settings.ring.clock': '时之戒',
       'settings.ring.neon': '霓虹戒',
       'settings.ringHint.none': '原版气泡，右下角干净收边，不留多余尾巴。',
+      'settings.ringHint.say': '奶油色气泡、墨线描边，右下拖出小话尾。',
+      'settings.ringHint.whisper': '玫瑰色虚线边，气泡里藏着一道低语波纹。',
+      'settings.ringHint.party': '蔚蓝双线配组队小旗，蓝色话尾。',
+      'settings.ringHint.friend': '薄荷软角配爱心角饰，青绿话尾。',
+      'settings.ringHint.guild': '翡翠斜切边配金色包边，盾徽加身。',
+      'settings.ringHint.alliance': '琥珀与古铜双线，王冠角饰与金色话尾。',
+      'settings.ringHint.megaphone': '朱红广播顶条，喇叭徽章与声波饰件。',
+      'settings.ringHint.smega': '宝蓝全服广播顶条配金边，喇叭徽章与星辉。',
       'settings.ringHint.leaf': '绯红戒面配金色包边，枫叶饰钉。',
       'settings.ringHint.snow': '冰晶外框配雪花饰钉。',
       'settings.ringHint.petal': '柔粉外框配樱花花瓣。',
@@ -1963,7 +2036,7 @@ window.__ModuleLoader__.load({
           asset(Array.isArray(parsed.monsters) ? parsed.monsters[index] : null),
         ),
         avatar: flag('avatar'),
-        ring: CHAT_RINGS.includes(parsed.ring) ? parsed.ring : DEFAULT_STATE.ring,
+        ring: RING_IDS.includes(parsed.ring) ? parsed.ring : DEFAULT_STATE.ring,
       }
     }
 
@@ -4582,6 +4655,11 @@ window.__ModuleLoader__.load({
         gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 168px), 1fr))',
         gap: '8px',
       },
+      ringGridSingle: {
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 168px), 168px))',
+        gap: '8px',
+      },
       ringCard: {
         display: 'grid',
         gap: '6px',
@@ -6312,52 +6390,61 @@ window.__ModuleLoader__.load({
             '--m-float': '0 2px 6px #6b462026',
             '--m-brand': '#a9501b',
             '--m-edge': '#c9aa86',
+            '--m-ink': '#3b2a18',
+            '--m-ring-fill-top': '72%',
+            '--m-ring-fill-bottom': '70%',
             color: '#3b2a18',
           }
         : null
+      const card = (id) => {
+        const selected = state.ring === id
+        return h(
+          'button',
+          {
+            key: id,
+            type: 'button',
+            'data-maple-choice': id,
+            'data-maple-ring': id,
+            'aria-pressed': selected,
+            title: t(`settings.ringHint.${id}`),
+            onClick: () => nextState({ ring: id }),
+            style: selected ? { ...styles.ringCard, ...styles.ringCardSelected } : styles.ringCard,
+          },
+          h(
+            'span',
+            {
+              style: {
+                ...styles.ringStage,
+                ...ringVariables(id),
+                ...(fallback ?? null),
+              },
+            },
+            h('span', { className: 'm-ring-sample' }, t('settings.rings.sample')),
+          ),
+          h('strong', { style: styles.ringName }, t(`settings.ring.${id}`)),
+          h('span', { style: styles.ringHint }, t(`settings.ringHint.${id}`)),
+        )
+      }
       return h(
         MaplePanel,
         { title: t('settings.rings.title') },
         h('style', { key: 'ring-preview-css' }, ringPreviewCss()),
         h('span', { style: styles.hint }, t('settings.rings.hint')),
-        h(
-          'div',
-          {
-            style: styles.ringGrid,
-            role: 'group',
-            'aria-label': t('settings.rings.title'),
-          },
-          CHAT_RINGS.map((id) => {
-            const selected = state.ring === id
-            return h(
-              'button',
+        RING_GROUPS.map((group) =>
+          h(
+            'div',
+            { key: group.id, style: { display: 'grid', gap: '8px' } },
+            h('div', { style: styles.sceneGroupTitle }, t(`settings.ringGroup.${group.id}`)),
+            h(
+              'div',
               {
-                key: id,
-                type: 'button',
-                'data-maple-choice': id,
-                'data-maple-ring': id,
-                'aria-pressed': selected,
-                title: t(`settings.ringHint.${id}`),
-                onClick: () => nextState({ ring: id }),
-                style: selected
-                  ? { ...styles.ringCard, ...styles.ringCardSelected }
-                  : styles.ringCard,
+                style: group.id === 'plain' ? styles.ringGridSingle : styles.ringGrid,
+                role: 'group',
+                'aria-label': t(`settings.ringGroup.${group.id}`),
               },
-              h(
-                'span',
-                {
-                  style: {
-                    ...styles.ringStage,
-                    ...ringVariables(id),
-                    ...(fallback ?? null),
-                  },
-                },
-                h('span', { className: 'm-ring-sample' }, t('settings.rings.sample')),
-              ),
-              h('strong', { style: styles.ringName }, t(`settings.ring.${id}`)),
-              h('span', { style: styles.ringHint }, t(`settings.ringHint.${id}`)),
-            )
-          }),
+              group.rings.map(card),
+            ),
+          ),
         ),
         state.skin
           ? null
@@ -7243,6 +7330,8 @@ window.__ModuleLoader__.load({
       SKIN_MODULES,
       SKIN_RULES,
       CHAT_RINGS,
+      RING_GROUPS,
+      RING_IDS,
       RING_VARS,
       ringVariables,
       ringPreviewCss,

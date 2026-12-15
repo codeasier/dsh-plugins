@@ -32,7 +32,7 @@ const QUESTION_RULES = [
     '{question.question}::before',
     'content: "Q"; position: absolute; inset-inline-start: 0; top: 0; display: grid; place-items: center;' +
       'width: 20px; height: 20px; border: 1px solid color-mix(in srgb, var(--m-brand) 42%, var(--m-ink-3));' +
-      'border-radius: 7px 7px 7px 2px; background: var(--m-plate-soft); color: var(--m-brand);' +
+      'border-radius: 7px 7px 7px 2px; background: var(--m-plate-soft); color: color-mix(in srgb, var(--m-brand) 80%, var(--m-ink));' +
       'font-size: 11px; font-weight: 700; line-height: 1; box-shadow: inset 0 1px 0 var(--m-bevel-lo);',
   ],
   [
@@ -40,7 +40,7 @@ const QUESTION_RULES = [
     'display: inline-flex; align-items: center; gap: 5px; width: fit-content; padding: 2px 9px 2px 7px;' +
       'border: 1px solid color-mix(in srgb, var(--m-brand) 34%, var(--m-ink-3)); border-radius: 7px;' +
       'background: linear-gradient(180deg, color-mix(in srgb, var(--m-brand) 12%, var(--m-surf)), var(--m-plate-soft));' +
-      'color: var(--m-brand); font-size: 11px; font-weight: 700; line-height: 18px; letter-spacing: 0.02em;' +
+      'color: color-mix(in srgb, var(--m-brand) 80%, var(--m-ink)); font-size: 11px; font-weight: 700; line-height: 18px; letter-spacing: 0.02em;' +
       'box-shadow: inset 0 1px 0 var(--m-bevel-lo);',
   ],
   [
@@ -70,7 +70,10 @@ const QUESTION_RULES = [
     'padding-right: 4px; color: var(--m-ink-soft); font-variant-numeric: tabular-nums;',
   ],
   ['{question.action}', 'color: var(--m-ink-soft);'],
-  ['@hover {question.action}:hover', 'color: var(--m-brand); background: var(--m-plate-soft);'],
+  [
+    '@hover {question.action}:hover',
+    'color: color-mix(in srgb, var(--m-brand) 80%, var(--m-ink)); background: var(--m-plate-soft);',
+  ],
 ]
 
 export { QUESTION_RULES }
