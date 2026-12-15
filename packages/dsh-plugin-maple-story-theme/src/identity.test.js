@@ -41,6 +41,13 @@ it('uses the assistant image only for response rows', () => {
   expect(assistantCss('data:image/gif;base64,AA')).toContain('data-chat-flow-kind="assistant-step"')
   expect(assistantCss()).toContain('🧙')
 })
+it('mirrors an assistant portrait that looks the other way', () => {
+  expect(assistantCss('data:image/gif;base64,AA', true)).toContain('transform:scaleX(-1)')
+  expect(assistantCss('data:image/gif;base64,AA', false)).not.toContain('scaleX(-1)')
+  // The built-in emoji fallback has no artwork to mirror.
+  expect(assistantCss(undefined, true)).toContain('🧙')
+  expect(assistantCss(undefined, true)).not.toContain('scaleX(-1)')
+})
 it('migrates legacy outfits without accepting external avatar references', () => {
   const legacy = {
     name: 'Winter',

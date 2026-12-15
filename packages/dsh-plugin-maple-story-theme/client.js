@@ -16,6 +16,18 @@ import {
   tripleAttributes,
 } from './src/client/components.js'
 import { DEPARTURE_CSS } from './src/client/departure.js'
+import {
+  categoryOf,
+  defaultFacing,
+  FACING_KEY,
+  FACINGS,
+  facingFor,
+  PORTRAIT_FACING,
+  portraitFlip,
+  readFacing,
+  withFacing,
+  writeFacing,
+} from './src/client/facing.js'
 import { FEEDBACK_CSS, feedbackStep, LOOT_CSS } from './src/client/feedback.js'
 import { HUD_CSS } from './src/client/gauges.js'
 import { surfaceTokens } from './src/client/geometry.js'
@@ -1060,7 +1072,8 @@ window.__ModuleLoader__.load({
     /** Compose the whole skin sheet for one scene. `dropped`, when given,
      * collects the rule templates this page could not resolve. `options`
      * selects the optional layers: the glass panels of the frame-wide
-     * backdrop, the classic window frames, and the assistant avatar. */
+     * backdrop, the classic window frames, and the assistant avatar
+     * (`assistantFlip` mirrors a portrait whose artwork looks the other way). */
     function composeSkin(scene, classOf, dropped, options = {}) {
       const lines = [`/* ${PACKAGE_ID} component skin: ${scene.id} */`]
       for (const mode of ['light', 'dark']) {
@@ -1103,7 +1116,8 @@ window.__ModuleLoader__.load({
         const stack = resolveSelector('{conversation.composerStack}', classOf)
         if (stack) lines.push(compactTaskCss(stack))
       }
-      if (options.assistant) lines.push(assistantCss(options.assistantUrl))
+      if (options.assistant)
+        lines.push(assistantCss(options.assistantUrl, options.assistantFlip === true))
       if (options.blur !== false) lines.push(LOOT_CSS)
       return lines.join('\n')
     }
@@ -1405,6 +1419,13 @@ window.__ModuleLoader__.load({
       'settings.collection.wallpapers': 'Wallpapers',
       'settings.collectionBuiltIn': 'Built-in',
       'settings.collectionNoBackdrop': 'No backdrop',
+      'settings.facing': 'Facing',
+      'settings.facing.left': 'Left',
+      'settings.facing.right': 'Right',
+      'settings.facing.front': 'Front',
+      'settings.facingDefault': 'Restore default',
+      'settings.facingHint':
+        'Portraits look toward the chat: the assistant portrait faces right and mine faces left, so a sprite drawn the other way is mirrored. Defaults follow the folder — monsters and bosses face left, heroes face right.',
       'settings.collectionCopyright':
         'MapleStory artwork © Nexon. Personal fan use only; not redistributed with this plugin.',
       'settings.search': 'Search the collection',
@@ -1656,6 +1677,13 @@ window.__ModuleLoader__.load({
       'settings.collection.wallpapers': '壁纸',
       'settings.collectionBuiltIn': '内置',
       'settings.collectionNoBackdrop': '无背景',
+      'settings.facing': '朝向',
+      'settings.facing.left': '朝左',
+      'settings.facing.right': '朝右',
+      'settings.facing.front': '正面',
+      'settings.facingDefault': '恢复默认',
+      'settings.facingHint':
+        '头像朝对话方向看：助手形象朝右、我的形象朝左，朝向不符的素材会自动水平翻转。默认按分类：怪物和 BOSS 朝左，英雄朝右；个别素材可在上方单独改。',
       'settings.collectionCopyright':
         '冒险岛素材版权归 Nexon 所有，仅供个人同人使用，不随本插件分发。',
       'settings.search': '搜索素材',
@@ -2152,7 +2180,7 @@ window.__ModuleLoader__.load({
     }
 
     /** One image from the collection, with a skeleton while it loads. */
-    function AssetImage({ path, size, alt, fit = 'contain', wide = false }) {
+    function AssetImage({ path, size, alt, fit = 'contain', wide = false, flip = false }) {
       const asset = useAsset(path)
       const width = wide ? Math.round(size * 1.5) : size
       if (asset?.status === 'ready') {
@@ -2168,6 +2196,7 @@ window.__ModuleLoader__.load({
             height: size,
             objectFit: fit,
             borderRadius: 'var(--dsw-radius-xs)',
+            ...(flip ? { transform: 'scaleX(-1)' } : {}),
           },
         })
       }
@@ -3333,9 +3362,12 @@ window.__ModuleLoader__.load({
      * one is chosen, otherwise the built-in mascot art. */
     function UserAvatar() {
       const state = useMapleState()
+      const facing = useFacing()
       const asset = useAsset(state.mascotAsset ?? undefined)
       if (!state.enabled || !state.avatar) return null
       const ready = typeof state.mascotAsset === 'string' && asset?.status === 'ready'
+      // The portrait stands to the right of the message, so it looks left.
+      const mirror = ready && portraitFlip('user', facingFor(state.mascotAsset, facing))
       return h(
         'span',
         {
@@ -3348,7 +3380,14 @@ window.__ModuleLoader__.load({
               alt: '',
               draggable: false,
               'data-maple-sprite': '',
-              style: { display: 'block', width: '36px', height: '36px', objectFit: 'contain' },
+              'data-maple-flip': mirror ? '' : undefined,
+              style: {
+                display: 'block',
+                width: '36px',
+                height: '36px',
+                objectFit: 'contain',
+                ...(mirror ? { transform: 'scaleX(-1)' } : {}),
+              },
             })
           : h(MascotView, { size: 30 }),
       )
@@ -4086,6 +4125,23 @@ window.__ModuleLoader__.load({
       )
     }
 
+    /** Saved facing exceptions for collection sprites, keyed by path. The
+     * category supplies the default, so only the sprites that differ from it
+     * are stored. */
+    let facingStore = createStore({ values: {} })
+    function useFacing() {
+      return React.useSyncExternalStore(facingStore.subscribe, facingStore.get, facingStore.get)
+        .values
+    }
+    /** Save or clear one sprite's facing; `null` restores the default. */
+    function changeFacing(path, facing) {
+      const current = facingStore.get().values
+      const values = withFacing(current, path, facing)
+      if (values === current) return
+      facingStore.set({ values })
+      writeFacing(storage, values)
+    }
+
     let positions = createStore({ points: {} })
     function placePet(slot, point) {
       const points = slot ? { ...positions.get().points, [slot]: point } : {}
@@ -4271,6 +4327,12 @@ window.__ModuleLoader__.load({
         gap: '4px 10px',
         fontSize: '11px',
         color: 'var(--dsw-alias-label-tertiary)',
+      },
+      inspectorFacing: {
+        display: 'grid',
+        justifyItems: 'start',
+        gap: '2px',
+        paddingTop: '2px',
       },
       livePreview: {
         position: 'relative',
@@ -5138,10 +5200,15 @@ window.__ModuleLoader__.load({
       )
     }
 
-    /** The hovered sprite at whole-pixel scale, with its size and frame count. */
-    function SpriteInspector({ t, item, entry }) {
+    /** The hovered sprite at whole-pixel scale, with its size, frame count and
+     * facing. The facing control writes the exception the portraits use. */
+    function SpriteInspector({ t, item, entry, backdrop = false }) {
       const width = item?.width ?? 0
       const height = item?.height ?? 0
+      const overrides = useFacing()
+      const path = typeof item?.id === 'string' && item.id !== '' ? item.id : undefined
+      const facing = facingFor(path, overrides)
+      const overridden = path !== undefined && Object.hasOwn(overrides, path)
       const scale =
         width > 0 && height > 0
           ? Math.max(1, Math.min(6, Math.floor(196 / Math.max(width, height))))
@@ -5178,6 +5245,35 @@ window.__ModuleLoader__.load({
           item?.bytes ? `${Math.max(1, Math.round(item.bytes / 1024))} KB` : null,
           item?.animated ? `${item.frames} ${t('settings.frameCount')}` : null,
         ),
+        backdrop || path === undefined
+          ? null
+          : h(
+              'div',
+              { style: styles.inspectorFacing },
+              h(Segmented, {
+                label: t('settings.facing'),
+                value: facing,
+                options: FACINGS.map((value) => ({
+                  value,
+                  label: t(`settings.facing.${value}`),
+                })),
+                onChange: (value) => changeFacing(path, value),
+              }),
+              overridden
+                ? h(
+                    'button',
+                    {
+                      type: 'button',
+                      style: styles.reset,
+                      onClick: () => changeFacing(path, null),
+                    },
+                    t('settings.facingDefault'),
+                  )
+                : null,
+            ),
+        backdrop || path === undefined
+          ? null
+          : h('span', { style: styles.hint }, t('settings.facingHint')),
       )
     }
 
@@ -5567,7 +5663,12 @@ window.__ModuleLoader__.load({
                     ]
                   : inspected === null
                     ? h('div', { style: styles.hint }, t('settings.inspectorHint'))
-                    : h(SpriteInspector, { t, item: inspected, entry: inspectedEntry }),
+                    : h(SpriteInspector, {
+                        t,
+                        item: inspected,
+                        entry: inspectedEntry,
+                        backdrop,
+                      }),
               ),
             )
           : null,
@@ -5830,6 +5931,7 @@ window.__ModuleLoader__.load({
 
     function WardrobeParty({ t, openGallery }) {
       const state = useMapleState()
+      const facing = useFacing()
       const art = useAsset(state.sceneryAsset)
       return h(
         'div',
@@ -5852,11 +5954,20 @@ window.__ModuleLoader__.load({
           },
           ['hero', 'assistant', 'pet', 'm0', 'm1'].map((slot) => {
             const path =
-              slot === 'assistant'
-                ? state.assistantAsset
-                : slot === 'pet'
-                  ? state.petAsset
-                  : state.monsters[slot === 'm0' ? 0 : 1]
+              slot === 'hero'
+                ? state.mascotAsset
+                : slot === 'assistant'
+                  ? state.assistantAsset
+                  : slot === 'pet'
+                    ? state.petAsset
+                    : state.monsters[slot === 'm0' ? 0 : 1]
+            // The party preview shows each portrait the way the chat will.
+            const flip =
+              slot === 'hero'
+                ? portraitFlip('user', facingFor(state.mascotAsset, facing))
+                : slot === 'assistant'
+                  ? portraitFlip('assistant', facingFor(state.assistantAsset, facing))
+                  : false
             return h(
               'div',
               {
@@ -5870,10 +5981,10 @@ window.__ModuleLoader__.load({
                   fontSize: '12px',
                 },
               },
-              slot === 'hero'
-                ? h(MascotView, { size: 68 })
-                : path
-                  ? h(AssetImage, { path, size: 48, alt: '' })
+              path
+                ? h(AssetImage, { path, size: slot === 'hero' ? 64 : 48, alt: '', flip })
+                : slot === 'hero'
+                  ? h(MascotView, { size: 68 })
                   : slot === 'assistant'
                     ? h('span', { style: { fontSize: 40 } }, '🧙')
                     : slot === 'pet'
@@ -6447,6 +6558,7 @@ window.__ModuleLoader__.load({
     function apply(ctx) {
       storage = detectStorage()
       positions = createStore({ points: readPositions(storage) })
+      facingStore = createStore({ values: readFacing(storage) })
       store = createStore(readState(storage))
       libraryStore = createStore(loadLibrary(storage, normalizeState, SEQUEL_ASSET))
       translate = ctx.locale.bind(NS)
@@ -6508,6 +6620,9 @@ window.__ModuleLoader__.load({
         skinIndex ??= indexClassNames(collectSelectorTexts())
         const dropped = []
         if (state.assistant) ensureAsset(state.assistantAsset)
+        // The assistant portrait may need mirroring: the reply sits to the
+        // right of it, so its sprite must look right.
+        const assistantFacing = facingFor(state.assistantAsset, facingStore.get().values)
         const css = composeSkin(
           withStats(currentScene(), derivedStats()),
           createSkinResolver(skinIndex),
@@ -6519,6 +6634,7 @@ window.__ModuleLoader__.load({
             pets: state.pets,
             assistant: state.assistant,
             assistantUrl: assetCache.get(state.assistantAsset)?.url,
+            assistantFlip: portraitFlip('assistant', assistantFacing),
           },
         )
         if (skinElement.textContent !== css) skinElement.textContent = css
@@ -6839,6 +6955,16 @@ window.__ModuleLoader__.load({
           }),
         'maple-story-theme: preference',
       )
+      // A saved facing changes both portraits: the user's owns an `<img>`, the
+      // assistant's lives in the skin sheet, which is why it recomposes there.
+      ctx.effect(
+        () =>
+          facingStore.subscribe(() => {
+            writeFacing(storage, facingStore.get().values)
+            syncSkin()
+          }),
+        'maple-story-theme: facing',
+      )
       ctx.effect(
         () =>
           subscribeAssets((path) => {
@@ -6867,6 +6993,8 @@ window.__ModuleLoader__.load({
           const onStorage = (event) => {
             if (event.key === null || event.key === POSITION_KEY)
               positions.set({ points: readPositions(storage) })
+            if (event.key === null || event.key === FACING_KEY)
+              facingStore.set({ values: readFacing(storage) })
             if (event.key === null || event.key === LIBRARY_KEY)
               libraryStore.set({
                 ...loadLibrary(storage, normalizeState, SEQUEL_ASSET),
@@ -6974,6 +7102,17 @@ window.__ModuleLoader__.load({
       RING_VARS,
       ringVariables,
       ringPreviewCss,
+      FACING_KEY,
+      FACINGS,
+      PORTRAIT_FACING,
+      categoryOf,
+      defaultFacing,
+      facingFor,
+      portraitFlip,
+      withFacing,
+      readFacing,
+      writeFacing,
+      changeFacing,
       readClassToken,
       indexClassNames,
       createSkinResolver,

@@ -17,6 +17,10 @@ opens the session ledger — turns and steps, tokens spent, cache share and
 decode speed. The client's stat chips and context ring hide while the bars are
 on. The hero and up to two monsters stand on the composer's edge
 and react to the session. The collection gallery adds search, slot assignment
-and a sprite inspector.
+and a sprite inspector with a per-sprite facing: the inspector reads the
+folder convention (monsters and bosses look left, heroes look right) and saves
+an exception for one sprite. The chat portraits look toward the conversation,
+so the assistant portrait faces right and the player's portrait faces left,
+mirroring a sprite drawn the other way.
 
 ![The settings page with its scene presets](preview.png)

@@ -136,7 +136,14 @@ Appearance control keeps showing the real preference.
   current scene’s wallpaper. A search box filters by name; names wrap to two lines instead of being
   cut off. The sprite tabs assign the clicked sprite to you, the assistant, the main pet, pet 1 or pet
   2. Pointing at a sprite shows it in an inspector at pixel scale with its
-  pixel size, file size and frame count. The Maps and Wallpapers tabs show a
+  pixel size, file size and frame count. Each sprite also carries a **facing**:
+  the inspector reads the folder's
+  convention (monsters and bosses look left, heroes look right) and lets one
+  sprite be set to left, right or front. The two portrait slots use it to look
+  toward the conversation — the assistant portrait faces right and my own
+  portrait faces left — so a sprite drawn the other way is mirrored, while a
+  front-facing drawing is never flipped. The party preview shows the same
+  orientation the chat will. The Maps and Wallpapers tabs show a
   miniature sidebar + chat + composer over the chosen picture with the same four
   sliders. The Host reads the images through two authenticated
   `/api/maple-story-theme/*` routes; the browser converts each image to a data

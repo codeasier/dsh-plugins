@@ -111,6 +111,9 @@ interface SkinOptions {
   blur?: boolean
   frames?: boolean
   pets?: boolean
+  assistant?: boolean
+  assistantUrl?: string
+  assistantFlip?: boolean
 }
 
 interface ClientInternals {
@@ -196,6 +199,24 @@ interface ClientInternals {
   RING_VARS: readonly string[]
   ringVariables(id: string): Record<string, string>
   ringPreviewCss(): string
+  FACING_KEY: string
+  FACINGS: readonly string[]
+  PORTRAIT_FACING: Record<string, string>
+  categoryOf(path: string): string
+  defaultFacing(category: string): string
+  facingFor(path: string, overrides: Record<string, string>, category?: string): string
+  portraitFlip(role: string, facing: string): boolean
+  withFacing(
+    overrides: Record<string, string>,
+    path: string,
+    facing: string | null,
+  ): Record<string, string>
+  readFacing(storage: { getItem(key: string): string | null } | undefined): Record<string, string>
+  writeFacing(
+    storage: { setItem(key: string, value: string): void } | undefined,
+    overrides: Record<string, string>,
+  ): void
+  changeFacing(path: string, facing: string | null): void
   readClassToken(token: string): { module: string; name: string }[]
   indexClassNames(selectorTexts: readonly string[]): Map<string, Map<string, string>>
   createSkinResolver(
@@ -240,6 +261,7 @@ interface ClientInternals {
     t: (key: string) => string
     item: CollectionItem | null
     entry: AssetEntry | undefined
+    backdrop?: boolean
   }>
   LivePreview: React.ComponentType<{ t: (key: string) => string; entry: AssetEntry | undefined }>
   MoodSensor: React.ComponentType<{ session?: { running?: boolean }; useProjection?: unknown }>
@@ -1668,6 +1690,36 @@ describe('companions', () => {
     expect(render('conversation.input.overlay')).not.toContain(PIXEL)
   })
 
+  it('turns my portrait toward the chat and follows a saved facing', () => {
+    const { ctx, registrations } = createContext()
+    instance.apply(ctx)
+    const avatar = () =>
+      renderToStaticMarkup(
+        React.createElement(
+          registrations.find((entry) => entry.name === 'conversation.chat.user.before')
+            ?.component as React.ComponentType<Record<string, unknown>>,
+          {},
+        ),
+      )
+    const hero = 'heroes/sprites/Adele_3001950.gif'
+    const monster = 'sprites/monsters/100002_red_snail.gif'
+    internals.seedAsset(hero, PIXEL)
+    internals.seedAsset(monster, PIXEL)
+
+    // A hero sprite looks right, so my portrait mirrors it to look left.
+    internals.getStore().set({ mascotAsset: hero })
+    expect(avatar()).toContain('transform:scaleX(-1)')
+    expect(avatar()).toContain('data-maple-flip')
+    // A monster already looks left and stays as drawn.
+    internals.getStore().set({ mascotAsset: monster })
+    expect(avatar()).not.toContain('scaleX(-1)')
+    // The gallery can flip an exception the other way.
+    internals.changeFacing(monster, 'right')
+    expect(avatar()).toContain('transform:scaleX(-1)')
+    internals.changeFacing(monster, null)
+    expect(avatar()).not.toContain('scaleX(-1)')
+  })
+
   it('draws the classic leaf from the wordmark geometry at any edge', () => {
     const { ctx, registrations } = createContext()
     instance.apply(ctx)
@@ -2404,6 +2456,31 @@ describe('component skin', () => {
     }
   })
 
+  it('mirrors only a collection portrait that looks the other way', () => {
+    const classOfEvery = internals.createSkinResolver(
+      internals.indexClassNames(selectorsForEveryModule()),
+    )
+    const upright = internals.composeSkin(internals.SCENE_FALLBACK, classOfEvery, [], {
+      assistant: true,
+      assistantUrl: 'data:image/gif;base64,AA',
+    })
+    expect(upright).toContain('data-chat-flow-kind="assistant-step"')
+    expect(upright).not.toContain('scaleX(-1)')
+    const mirrored = internals.composeSkin(internals.SCENE_FALLBACK, classOfEvery, [], {
+      assistant: true,
+      assistantUrl: 'data:image/gif;base64,AA',
+      assistantFlip: true,
+    })
+    expect(mirrored).toContain('transform:scaleX(-1)')
+    // The built-in emoji fallback has no image to mirror.
+    const fallback = internals.composeSkin(internals.SCENE_FALLBACK, classOfEvery, [], {
+      assistant: true,
+      assistantFlip: true,
+    })
+    expect(fallback).toContain('🧙')
+    expect(fallback).not.toContain('scaleX(-1)')
+  })
+
   it('mounts, recomposes and retracts the sheet with the preference', async () => {
     await withFakeDocument(selectorsForEveryModule(), (styles) => {
       instance.apply(createContext().ctx)
@@ -2426,6 +2503,108 @@ describe('component skin', () => {
   })
 })
 
+describe('sprite facing', () => {
+  it('reads a sprite facing from the collection folder it came from', () => {
+    expect(internals.FACINGS).toEqual(['left', 'right', 'front'])
+    expect(internals.PORTRAIT_FACING).toEqual({ assistant: 'right', user: 'left' })
+    expect(internals.categoryOf('sprites/monsters/100002_red_snail.gif')).toBe('monsters')
+    expect(internals.categoryOf('sprites/bosses/Black_Mage_1520029.gif')).toBe('bosses')
+    expect(internals.categoryOf('heroes/sprites/Adele_3001950.gif')).toBe('heroes')
+    expect(internals.categoryOf('sprites/png/100004_orange_mushroom.png')).toBe('stills')
+    expect(internals.categoryOf('maps/100000000_Henesys.png')).toBe('maps')
+    expect(internals.categoryOf('elsewhere/x.gif')).toBe('')
+    expect(internals.categoryOf(undefined as unknown as string)).toBe('')
+    // The game draws monsters and bosses looking left, heroes looking right.
+    expect(internals.defaultFacing('monsters')).toBe('left')
+    expect(internals.defaultFacing('bosses')).toBe('left')
+    expect(internals.defaultFacing('heroes')).toBe('right')
+    expect(internals.defaultFacing('stills')).toBe('front')
+    expect(internals.defaultFacing('maps')).toBe('front')
+    expect(internals.defaultFacing('unknown')).toBe('front')
+  })
+
+  it('mirrors only the portrait that would look away from the chat', () => {
+    // The assistant portrait stands left of the reply and looks right.
+    expect(internals.portraitFlip('assistant', 'left')).toBe(true)
+    expect(internals.portraitFlip('assistant', 'right')).toBe(false)
+    // My portrait stands right of the message and looks left.
+    expect(internals.portraitFlip('user', 'right')).toBe(true)
+    expect(internals.portraitFlip('user', 'left')).toBe(false)
+    // A symmetric drawing never mirrors, and neither does an unrelated slot.
+    expect(internals.portraitFlip('assistant', 'front')).toBe(false)
+    expect(internals.portraitFlip('user', 'front')).toBe(false)
+    expect(internals.portraitFlip('pet', 'left')).toBe(false)
+  })
+
+  it('lets one sprite override the folder convention and survives storage', () => {
+    const hero = 'heroes/sprites/Adele_3001950.gif'
+    const monster = 'sprites/monsters/100002_red_snail.gif'
+    expect(internals.facingFor(hero, {})).toBe('right')
+    expect(internals.facingFor(monster, {})).toBe('left')
+    expect(internals.facingFor('elsewhere/x.gif', {})).toBe('front')
+    const overrides = internals.withFacing({}, hero, 'left')
+    expect(overrides).toEqual({ [hero]: 'left' })
+    expect(internals.facingFor(hero, overrides)).toBe('left')
+    expect(internals.withFacing(overrides, hero, 'left')).toBe(overrides)
+    expect(internals.withFacing(overrides, hero, null)).toEqual({})
+    expect(internals.withFacing({}, '../escape.gif', 'left')).toEqual({})
+    expect(internals.withFacing({}, hero, 'sideways')).toEqual({})
+
+    const raw = JSON.stringify({ [hero]: 'left', '../escape.gif': 'left', [monster]: 'up' })
+    expect(internals.readFacing({ getItem: () => raw })).toEqual({ [hero]: 'left' })
+    expect(internals.readFacing({ getItem: () => 'not json' })).toEqual({})
+    expect(internals.readFacing({ getItem: () => '[]' })).toEqual({})
+    expect(
+      internals.readFacing({
+        getItem: () => {
+          throw new Error('blocked')
+        },
+      }),
+    ).toEqual({})
+    const writes: [string, string][] = []
+    internals.writeFacing(
+      {
+        setItem: (key: string, value: string) => {
+          writes.push([key, value])
+        },
+      },
+      { [hero]: 'left' },
+    )
+    expect(writes).toEqual([[internals.FACING_KEY, JSON.stringify({ [hero]: 'left' })]])
+  })
+
+  it('shows the facing control for a sprite but not for a backdrop', () => {
+    instance.apply(createContext().ctx)
+    const t = (key: string) => key
+    const monster = {
+      id: 'sprites/monsters/100002_red_snail.gif',
+      name: 'Red Snail',
+      width: 35,
+      height: 34,
+      bytes: 2048,
+      frames: 1,
+      animated: false,
+    } as CollectionItem
+    const markup = renderToStaticMarkup(
+      React.createElement(internals.SpriteInspector, { t, item: monster, entry: undefined }),
+    )
+    expect(markup).toContain('settings.facing')
+    expect(markup).toContain('settings.facing.left')
+    expect(markup).toContain('settings.facing.right')
+    expect(markup).toContain('settings.facing.front')
+    expect(markup).toContain('settings.facingHint')
+    const backdrop = renderToStaticMarkup(
+      React.createElement(internals.SpriteInspector, {
+        t,
+        item: { id: 'maps/100000000_Henesys.png', name: 'Henesys' } as CollectionItem,
+        entry: undefined,
+        backdrop: true,
+      }),
+    )
+    expect(backdrop).not.toContain('settings.facing')
+  })
+})
+
 describe('apply', () => {
   it('stacks the palette and retracts it on disposal', () => {
     const { ctx, effects, overrides } = createContext()
@@ -2444,6 +2623,30 @@ describe('apply', () => {
 
     for (const dispose of effects) dispose()
     expect(overrides).toHaveLength(0)
+  })
+
+  it('mirrors a left-looking assistant portrait in the skin sheet', async () => {
+    await withFakeDocument(selectorsForEveryModule(), (styles) => {
+      instance.apply(createContext().ctx)
+      const sheet = () => styles.find((style) => style.attributes['data-maple-skin'] !== undefined)
+      const monster = 'sprites/monsters/100002_red_snail.gif'
+      const hero = 'heroes/sprites/Adele_3001950.gif'
+      internals.seedAsset(monster, PIXEL)
+      internals.seedAsset(hero, PIXEL)
+
+      // The reply sits to the right of the portrait, so a monster mirror-flips.
+      internals.getStore().set({ assistantAsset: monster })
+      expect(sheet()?.textContent).toContain('transform:scaleX(-1)')
+      // A hero sprite already looks right.
+      internals.getStore().set({ assistantAsset: hero })
+      expect(sheet()?.textContent).not.toContain('scaleX(-1)')
+      // The saved facing wins over the folder convention.
+      internals.changeFacing(hero, 'left')
+      expect(sheet()?.textContent).toContain('transform:scaleX(-1)')
+      internals.changeFacing(hero, null)
+      expect(sheet()?.textContent).not.toContain('scaleX(-1)')
+      internals.getStore().set({ assistantAsset: null })
+    })
   })
 
   it('rebuilds the palette and the geometry when the scene changes', () => {
