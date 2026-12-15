@@ -114,6 +114,7 @@ interface SkinOptions {
   assistant?: boolean
   assistantUrl?: string
   assistantFlip?: boolean
+  userAvatar?: boolean
 }
 
 interface ClientInternals {
@@ -2182,6 +2183,52 @@ describe('component skin', () => {
       '[data-message-bubble][data-message-bubble][data-message-bubble]::after {',
     )
     expect(css).not.toContain('right:-5px;bottom:10px;')
+  })
+
+  it('keeps every chat row on the portrait-free content axis', () => {
+    const both = internals.composeSkin(internals.SCENE_FALLBACK, classOf, [], {
+      assistant: true,
+      assistantUrl: PIXEL,
+      userAvatar: true,
+    })
+    expect(both).toContain(
+      '[data-chat-flow=""]:not([data-step-process-content]){--m-chat-left-gutter:44px;--m-chat-right-gutter:44px;max-width:calc(var(--dsh-chat-content-width, 748px) + 88px)}',
+    )
+    expect(both).toContain(
+      '@media(max-width:680px){[data-chat-flow=""]:not([data-step-process-content]){--m-chat-left-gutter:31px;max-width:calc(var(--dsh-chat-content-width, 748px) + 75px)}}',
+    )
+    expect(both).toContain(
+      '[data-slot="conversation.chat.flow"] > :is([data-chat-flow-kind], [data-chat-group-key], [data-chat-running]):not([data-chat-flow-kind="user"]):not([data-chat-flow-kind="steering"]):not([data-chat-flow-kind="question-reply"]){padding-inline-start:var(--m-chat-left-gutter,0px);padding-inline-end:var(--m-chat-right-gutter,0px)}',
+    )
+    expect(both).toContain(
+      '[data-slot="conversation.chat.flow"] > :is([data-chat-flow-kind="user"], [data-chat-flow-kind="steering"]):not(:has([data-maple-avatar])){padding-inline-end:var(--m-chat-right-gutter,0px)}',
+    )
+    expect(both).toContain(
+      '[data-slot="conversation.chat.flow"] > :is([data-chat-flow-kind="question-reply"], [data-pending-steering], [data-submission-echo]){padding-inline-end:var(--m-chat-right-gutter,0px)}',
+    )
+
+    const assistantOnly = internals.composeSkin(internals.SCENE_FALLBACK, classOf, [], {
+      assistant: true,
+      assistantUrl: PIXEL,
+    })
+    // One portrait still reserves both gutters so the content axis holds still.
+    expect(assistantOnly).toContain(
+      '--m-chat-left-gutter:44px;--m-chat-right-gutter:44px;max-width:calc(var(--dsh-chat-content-width, 748px) + 88px)',
+    )
+    expect(assistantOnly).toContain(
+      '[data-chat-flow-kind="assistant-step"][data-chat-group-part="response"]::before{content:',
+    )
+    const userOnly = internals.composeSkin(internals.SCENE_FALLBACK, classOf, [], {
+      userAvatar: true,
+    })
+    expect(userOnly).toContain(
+      '--m-chat-left-gutter:44px;--m-chat-right-gutter:44px;max-width:calc(var(--dsh-chat-content-width, 748px) + 88px)',
+    )
+    expect(userOnly).not.toContain('::before{content:"🧙"')
+    // With neither portrait there is nothing to reserve.
+    expect(internals.composeSkin(internals.SCENE_FALLBACK, classOf, [])).not.toContain(
+      '--m-chat-left-gutter',
+    )
   })
 
   it('equips a chat ring on the bubble frame', () => {

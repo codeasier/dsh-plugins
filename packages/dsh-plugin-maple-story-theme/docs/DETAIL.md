@@ -23,6 +23,9 @@ an exception for one sprite. The chat portraits look toward the conversation,
 so the assistant portrait faces right and the player's portrait faces left,
 mirroring a sprite drawn the other way. The inspector previews that result for
 the selected portrait slot, and picking the folder default clears the exception.
+Both portraits sit in dedicated gutters of the chat column, so the assistant
+reply, tool and edited-file cards, the player's bubble and the composer stay on
+one content axis while the assistant portrait is also visible during streaming.
 The Host reads the artwork from `~/MapleStory_Collection`; a private build made
 with `scripts/pack-collection.mjs` can carry the same folder under
 `assets/collection`, which the Host uses when the home folder is absent

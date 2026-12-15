@@ -124,7 +124,10 @@ Appearance control keeps showing the real preference.
   **My portrait** stands below and to the right of each message you send, so
   the bubble floats at its upper-left while the time and action row sits below,
   like a player speaking; it uses the client's own
-  `conversation.chat.user.before` seat. **Chat bubble rings** (Settings → Maple
+  `conversation.chat.user.before` seat. Both portraits sit in dedicated side
+  gutters, so the assistant's reply card, tool and edited-file cards, your
+  bubble and the composer share one content axis; the assistant portrait also
+  shows while a reply is still streaming. **Chat bubble rings** (Settings → Maple
   Story Theme → Rings) equip one of six frames around your own bubbles — maple
   leaf, snow crystal, blossom, starlight, clockwork or neon — and the plain
   bubble stays available as **No ring**.
