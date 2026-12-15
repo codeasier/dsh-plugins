@@ -100,9 +100,12 @@ Appearance control keeps showing the real preference.
   **Performance mode** turns off the live blur, parallax and particles while
   panels stay translucent. All animation is CSS transforms on fixed layers;
   nothing is appended to `document.body`.
-- **Classic window look.** Each scene has its own corner artwork, surface highlights
-  and shadows. The composer uses a focus halo, file icons sit in type-colored slots,
-  and text and tool activity stay unframed. Sprites are shown at
+- **Classic window look.** Each scene has its own corner artwork, surface highlights,
+  shadows and plain-bubble finish — frame weight, brand-tinted outline, speech corner,
+  gloss streak and halo — and its palette is tuned apart from its nearest twin.
+  Selected rows and tabs pick up the scene glow, and the sidebar column frosts the
+  wallpaper like the chat column. The composer uses a focus halo, file icons sit in
+  type-colored slots, and text and tool activity stay unframed. Sprites are shown at
   whole-pixel scale with `image-rendering: pixelated`.
 - **Status bars.** Two bars in the composer's own dock, and the row they use
   is otherwise ours: the client's stat chips and its context ring hide while the
@@ -128,9 +131,13 @@ Appearance control keeps showing the real preference.
   gutters, so the assistant's reply card, tool and edited-file cards, your
   bubble and the composer share one content axis; the assistant portrait also
   shows while a reply is still streaming. **Chat bubble rings** (Settings → Maple
-  Story Theme → Rings) equip one of six frames around your own bubbles — maple
-  leaf, snow crystal, blossom, starlight, clockwork or neon — and the plain
-  bubble stays available as **No ring**.
+  Story Theme → Rings) come in three groups: the plain bubble; eight classic chat
+  bubbles modeled on old MapleStory’s Say, Whisper, Party, Friend, Guild, Alliance,
+  Megaphone and Super Megaphone channels; and six scene rings — maple leaf, snow
+  crystal, blossom, starlight, clockwork and neon. The classic rings add original
+  channel badges, short speech tails for the six chat channels and striped
+  broadcast banners for the two megaphones; every shape is drawn for this theme.
+  **No ring** keeps the plain scene bubble.
 - **Question blocks.** When the assistant asks you to choose and you answer,
   the recorded reply is drawn as a quest-paper card rather than a plain client
   bubble: each question gets a small header tag and a `Q` marker, and each

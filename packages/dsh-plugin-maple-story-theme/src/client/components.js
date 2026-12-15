@@ -5,7 +5,7 @@ import { bubbleRules } from './rings.js'
 const silhouette = 'border-radius:var(--m-radius); corner-shape:var(--m-shape);'
 const panel = `${silhouette} border:var(--m-frame); background:var(--m-paper); box-shadow:var(--m-polish), var(--m-depth);`
 const selected =
-  'background:linear-gradient(103deg, var(--m-plate-soft-2), var(--m-plate-soft));border-color:transparent;border-radius:10px;box-shadow:inset 2px 0 var(--m-brand);'
+  'background:linear-gradient(103deg, var(--m-plate-soft-2), var(--m-plate-soft));border-color:transparent;border-radius:10px;box-shadow:inset 2px 0 var(--m-brand), var(--m-glow-shadow);'
 const etched = 'background:var(--m-facets),var(--m-reflection),var(--m-paper);'
 const fileSlots = Object.entries({
   '397EDA': ['doc', 'docx'],
@@ -142,7 +142,7 @@ const SKIN_RULES = [
   ],
   [
     '[data-conversation-tabs] button[role="tab"][aria-selected="true"]',
-    'color: var(--m-brand); font-weight: 700;',
+    'color: color-mix(in srgb, var(--m-brand) 78%, var(--m-ink)); font-weight: 700;',
   ],
   [
     '[data-conversation-tabs] button[role="tab"][aria-selected="true"]::after',
@@ -447,6 +447,10 @@ function backdropRules(blur) {
       tripleAttributes('[data-slot="sidebar"]'),
       `background:var(--m-side-light),var(--m-glass-sidebar);${glass}`,
     ],
+    // The slot anchor can be a display:contents wrapper, so the visible column
+    // needs the glass itself; otherwise the wallpaper runs unblurred under the
+    // session rows while the header and chat column are frosted.
+    ['{layout.sidebarCol}', `background:var(--m-side-light),var(--m-glass-sidebar);${glass}`],
     [
       tripleAttributes('[data-conversation-scroll]'),
       `background:var(--m-reading-light),var(--m-glass-flow);${glass}`,

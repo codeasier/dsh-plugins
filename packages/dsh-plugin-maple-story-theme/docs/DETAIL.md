@@ -29,9 +29,28 @@ one content axis while the assistant portrait is also visible during streaming.
 Assistant question prompts and the player's recorded answers use the same
 quest-paper card language: a tagged question with a Q marker and a highlighted
 answer plate with an A marker, under the equipped bubble ring.
+
+Each scene's plain bubble carries its own finish: frame weight, brand-tinted
+outline, speech corner, gloss streak and halo. Selected rows and tabs use the
+scene glow and brand-mixed ink, and the sidebar column frosts the wallpaper like
+the chat column. The palettes were recalibrated so neighbouring scenes separate
+more clearly while links, primary fills, the Go gradient and input borders keep
+readable contrast in both modes.
+
+Chat bubble rings come in three groups: the plain bubble; eight classic chat
+bubbles modeled on old MapleStory's Say, Whisper, Party, Friend, Guild, Alliance,
+Megaphone and Super Megaphone channels; and six scene rings (maple leaf, snow
+crystal, blossom, starlight, clockwork and neon). The classic rings use original
+channel badges, short down-right speech tails for the six chat channels and
+broadcast headers for the two megaphones; broadcast fills still mix in the
+scene's bubble colors, so the same card works in light and dark themes. Scene
+rings keep their ornaments and tint the scene bubble at a mode-aware share.
+
 The Host reads the artwork from `~/MapleStory_Collection`; a private build made
 with `scripts/pack-collection.mjs` can carry the same folder under
 `assets/collection`, which the Host uses when the home folder is absent
 (`collectionRoot: bundled` forces it).
 
-![The settings page with its scene presets](preview.png)
+![The chat bubble rings page](rings.jpg)
+
+![The settings page with its scene presets](preview.jpg)
