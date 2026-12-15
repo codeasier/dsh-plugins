@@ -29,6 +29,7 @@ import {
   SKINS,
 } from './src/client/materials.js'
 import { boundedMap, keyedListeners, trimAssets } from './src/client/resources.js'
+import { CHAT_RINGS, RING_VARS, ringPreviewCss, ringVariables } from './src/client/rings.js'
 import {
   ALL_SCENES,
   SCENE_BY_ID,
@@ -1026,6 +1027,7 @@ window.__ModuleLoader__.load({
         '--m-frame': '1px solid var(--m-edge)',
         '--m-gloss': String(skin.gloss[light ? 0 : 1]),
         '--m-bevel': `inset 0 1px 0 rgba(255, 255, 255, ${light ? 0.8 : 0.1}), inset 0 -1px 0 rgba(0, 0, 0, ${light ? 0.12 : 0.34})`,
+        '--m-bevel-lo': `inset 0 1px 0 rgba(255, 255, 255, ${light ? 0.55 : 0.12})`,
         '--m-slot-bevel': `inset 0 1px 0 rgba(0, 0, 0, ${light ? 0.14 : 0.4}), inset 0 -1px 0 rgba(255, 255, 255, ${light ? 0.8 : 0.08}), 0 0 0 1px ${rgba(ink, 0.2)}`,
         '--m-lip-shadow':
           lip > 0 ? `0 ${lip}px 0 ${rgba(role.shadow, 0.23)}` : '0 0 0 0 transparent',
@@ -1224,6 +1226,7 @@ window.__ModuleLoader__.load({
       'settings.wardrobe.scenes': 'Scenes',
       'settings.wardrobe.party': 'Party',
       'settings.wardrobe.interface': 'Interface',
+      'settings.wardrobe.rings': 'Rings',
       'settings.wardrobe.backdrop': 'Backdrop',
       'settings.wardrobe.gallery': 'Gallery',
       'departure.here': 'Current stop',
@@ -1359,7 +1362,26 @@ window.__ModuleLoader__.load({
       'settings.pets': 'Draggable pets',
       'settings.petsHint': 'Drag pets anywhere. Double-click a pet to return it to the composer.',
       'settings.avatar': 'My portrait',
-      'settings.avatarHint': 'Show my portrait beside sent messages.',
+      'settings.avatarHint': 'Show my portrait below-right of sent messages.',
+      'settings.rings.title': 'Chat bubble rings',
+      'settings.rings.hint':
+        'Wear a ring to change the frame around your own messages. The previews use the current scene colors.',
+      'settings.rings.sample': 'Hi there!',
+      'settings.rings.needSkin': 'Turn on the deep component skin to show rings on your messages.',
+      'settings.ring.none': 'No ring',
+      'settings.ring.leaf': 'Maple ring',
+      'settings.ring.snow': 'Snow crystal ring',
+      'settings.ring.petal': 'Blossom ring',
+      'settings.ring.star': 'Starlight ring',
+      'settings.ring.clock': 'Clockwork ring',
+      'settings.ring.neon': 'Neon ring',
+      'settings.ringHint.none': 'The plain bubble, with a tidy speech corner.',
+      'settings.ringHint.leaf': 'Crimson band and gold piping with maple-leaf studs.',
+      'settings.ringHint.snow': 'Frosted ice band with snowflake studs.',
+      'settings.ringHint.petal': 'Soft pink band with blossom petals.',
+      'settings.ringHint.star': 'Midnight gold band with starlight studs.',
+      'settings.ringHint.clock': 'Parchment and brass band with clock faces.',
+      'settings.ringHint.neon': 'Cyan and pink neon band with a bolt jewel.',
       'settings.collection': 'Local collection',
       'settings.collectionHint':
         'Pick a slot, then choose a sprite. Portraits and pets are independent.',
@@ -1466,6 +1488,7 @@ window.__ModuleLoader__.load({
       'settings.wardrobe.scenes': '场景',
       'settings.wardrobe.party': '角色与伙伴',
       'settings.wardrobe.interface': '界面',
+      'settings.wardrobe.rings': '戒指',
       'settings.wardrobe.backdrop': '背景与玻璃',
       'settings.wardrobe.gallery': '素材库',
       'departure.here': '当前地点',
@@ -1591,7 +1614,26 @@ window.__ModuleLoader__.load({
       'settings.pets': '可拖动宠物',
       'settings.petsHint': '拖动宠物到任意位置，双击单只宠物归位。',
       'settings.avatar': '我的头像',
-      'settings.avatarHint': '在我发送的消息右侧显示我的形象。',
+      'settings.avatarHint': '在我发送的消息右下侧显示我的形象。',
+      'settings.rings.title': '聊天框戒指',
+      'settings.rings.hint':
+        '佩戴不同戒指，你自己发出的消息气泡外框会换成对应样式；预览使用当前场景颜色。',
+      'settings.rings.sample': '你好呀！',
+      'settings.rings.needSkin': '开启深度组件皮肤后，戒指才会显示在消息气泡上。',
+      'settings.ring.none': '无戒指',
+      'settings.ring.leaf': '枫叶戒',
+      'settings.ring.snow': '雪花戒',
+      'settings.ring.petal': '樱花戒',
+      'settings.ring.star': '星辉戒',
+      'settings.ring.clock': '时之戒',
+      'settings.ring.neon': '霓虹戒',
+      'settings.ringHint.none': '原版气泡，右下角干净收边，不留多余尾巴。',
+      'settings.ringHint.leaf': '绯红戒面配金色包边，枫叶饰钉。',
+      'settings.ringHint.snow': '冰晶外框配雪花饰钉。',
+      'settings.ringHint.petal': '柔粉外框配樱花花瓣。',
+      'settings.ringHint.star': '夜空金边配星辉饰钉。',
+      'settings.ringHint.clock': '羊皮纸黄铜外框配钟面饰件。',
+      'settings.ringHint.neon': '青粉霓虹外框配闪电宝石。',
       'settings.collection': '本地素材库',
       'settings.collectionHint': '先选择我的形象、助手形象或宠物，再点选素材，互不影响。',
       'settings.collectionBackdropHint':
@@ -1724,6 +1766,7 @@ window.__ModuleLoader__.load({
       'pets',
       'monsters',
       'avatar',
+      'ring',
     ])
 
     const DEFAULT_STATE = Object.freeze({
@@ -1756,6 +1799,7 @@ window.__ModuleLoader__.load({
       pets: true,
       monsters: Object.freeze([null, null]),
       avatar: true,
+      ring: 'none',
     })
 
     /** Read the persisted preference, falling back to the defaults. Unknown
@@ -1839,6 +1883,7 @@ window.__ModuleLoader__.load({
           asset(Array.isArray(parsed.monsters) ? parsed.monsters[index] : null),
         ),
         avatar: flag('avatar'),
+        ring: CHAT_RINGS.includes(parsed.ring) ? parsed.ring : DEFAULT_STATE.ring,
       }
     }
 
@@ -4404,6 +4449,43 @@ window.__ModuleLoader__.load({
         color: 'var(--dsw-alias-label-primary)',
       },
       castItemHover: { background: 'var(--dsw-alias-interactive-bg-hover)' },
+      ringGrid: {
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 168px), 1fr))',
+        gap: '8px',
+      },
+      ringCard: {
+        display: 'grid',
+        gap: '6px',
+        padding: '8px',
+        border: '1px solid var(--dsw-alias-border-l1)',
+        borderRadius: '12px',
+        cornerShape: 'round',
+        background: 'var(--dsw-alias-bg-layer-1)',
+        color: 'var(--dsw-alias-label-primary)',
+        fontFamily: 'inherit',
+        textAlign: 'left',
+        cursor: 'pointer',
+      },
+      ringCardSelected: {
+        borderColor: 'var(--dsw-alias-brand-primary)',
+        background:
+          'color-mix(in srgb,var(--dsw-alias-brand-primary) 8%,var(--dsw-alias-bg-layer-1))',
+        boxShadow: '0 0 0 1px var(--dsw-alias-brand-primary)',
+      },
+      ringStage: {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: '62px',
+        padding: '13px 16px',
+        borderRadius: '9px',
+        cornerShape: 'round',
+        background:
+          'repeating-linear-gradient(45deg,color-mix(in srgb,var(--dsw-alias-label-primary) 4%,transparent) 0 6px,transparent 6px 12px),var(--dsw-alias-bg-layer-2)',
+      },
+      ringName: { fontSize: '12px', fontWeight: 650 },
+      ringHint: { fontSize: '11px', lineHeight: 1.45, color: 'var(--dsw-alias-label-tertiary)' },
       sceneGrid: {
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 178px), 1fr))',
@@ -5660,6 +5742,7 @@ window.__ModuleLoader__.load({
         'artwork',
       ],
       interface: ['enabled', 'pixel', 'skin', 'frames', 'hud'],
+      rings: ['ring'],
       backdrop: [
         'backdrop',
         'blur',
@@ -5959,6 +6042,77 @@ window.__ModuleLoader__.load({
       )
     }
 
+    /** Chat-bubble rings. Every card mounts the live bubble rules with that
+     * ring's custom properties, so the preview is the frame itself. */
+    function RingPicker({ t }) {
+      const state = useMapleState()
+      // Without the component skin the page has no scene variables; give the
+      // previews a readable daylight bubble instead of an unresolved surface.
+      const fallback = !state.skin
+        ? {
+            '--m-bubble': '#f7e4be',
+            '--m-bubble-hi': '#efd2a0',
+            '--m-frame': '1px solid #c9aa86',
+            '--m-radius': '16px',
+            '--m-shape': 'round',
+            '--m-corner': 'none',
+            '--m-polish': 'inset 0 1px #ffffffcc',
+            '--m-float': '0 2px 6px #6b462026',
+            '--m-brand': '#a9501b',
+            '--m-edge': '#c9aa86',
+            color: '#3b2a18',
+          }
+        : null
+      return h(
+        MaplePanel,
+        { title: t('settings.rings.title') },
+        h('style', { key: 'ring-preview-css' }, ringPreviewCss()),
+        h('span', { style: styles.hint }, t('settings.rings.hint')),
+        h(
+          'div',
+          {
+            style: styles.ringGrid,
+            role: 'group',
+            'aria-label': t('settings.rings.title'),
+          },
+          CHAT_RINGS.map((id) => {
+            const selected = state.ring === id
+            return h(
+              'button',
+              {
+                key: id,
+                type: 'button',
+                'data-maple-choice': id,
+                'data-maple-ring': id,
+                'aria-pressed': selected,
+                title: t(`settings.ringHint.${id}`),
+                onClick: () => nextState({ ring: id }),
+                style: selected
+                  ? { ...styles.ringCard, ...styles.ringCardSelected }
+                  : styles.ringCard,
+              },
+              h(
+                'span',
+                {
+                  style: {
+                    ...styles.ringStage,
+                    ...ringVariables(id),
+                    ...(fallback ?? null),
+                  },
+                },
+                h('span', { className: 'm-ring-sample' }, t('settings.rings.sample')),
+              ),
+              h('strong', { style: styles.ringName }, t(`settings.ring.${id}`)),
+              h('span', { style: styles.ringHint }, t(`settings.ringHint.${id}`)),
+            )
+          }),
+        ),
+        state.skin
+          ? null
+          : h('div', { style: styles.hint, role: 'status' }, t('settings.rings.needSkin')),
+      )
+    }
+
     function MapleSettings({ t }) {
       const library = useLibrary()
       const [undo, setUndo] = React.useState(null)
@@ -6167,6 +6321,7 @@ window.__ModuleLoader__.load({
           ),
           h(PalettePreview, { t }),
         ),
+        h('div', { hidden: section !== 'rings' }, h(RingPicker, { t })),
         section === 'gallery' ? h(CollectionCard, { t, draft }) : null,
         section === 'outfits' ? h(Outfits, { t, state, collection, undo, setUndo, draft }) : null,
         h(
@@ -6368,6 +6523,19 @@ window.__ModuleLoader__.load({
         )
         if (skinElement.textContent !== css) skinElement.textContent = css
         skinElement.setAttribute('data-maple-skin-dropped', dropped.join(' '))
+      }
+
+      /** Push the equipped chat-ring variables onto the body. The bubble rules
+       * keep their plain fallback whenever these properties are absent. */
+      const syncRing = () => {
+        if (typeof document === 'undefined' || !document.body) return
+        const state = store.get()
+        const vars = state.enabled ? ringVariables(state.ring) : null
+        for (const prop of RING_VARS) {
+          const value = vars?.[prop]
+          if (value === undefined) document.body.style.removeProperty(prop)
+          else document.body.style.setProperty(prop, value)
+        }
       }
 
       /** Apply or retract the palette layer to match the current preference.
@@ -6590,6 +6758,7 @@ window.__ModuleLoader__.load({
       }
 
       const refresh = () => {
+        syncRing()
         syncPalette()
         syncShapes()
         syncSkin()
@@ -6621,6 +6790,9 @@ window.__ModuleLoader__.load({
           shapedTheme = undefined
           skinElement?.remove()
           skinElement = undefined
+          if (typeof document !== 'undefined' && document.body) {
+            for (const prop of RING_VARS) document.body.style.removeProperty(prop)
+          }
           wallpaperElement?.remove()
           wallpaperElement = undefined
           backdropElement?.remove()
@@ -6798,6 +6970,10 @@ window.__ModuleLoader__.load({
       ORNAMENTS,
       SKIN_MODULES,
       SKIN_RULES,
+      CHAT_RINGS,
+      RING_VARS,
+      ringVariables,
+      ringPreviewCss,
       readClassToken,
       indexClassNames,
       createSkinResolver,

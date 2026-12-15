@@ -38,6 +38,7 @@ interface Preference {
   pets: boolean
   monsters: readonly (string | null)[]
   avatar: boolean
+  ring: string
 }
 
 interface PaletteValue {
@@ -191,6 +192,10 @@ interface ClientInternals {
   ORNAMENTS: Record<string, string>
   SKIN_MODULES: Record<string, readonly string[] | { prefix: string; members: readonly string[] }>
   SKIN_RULES: readonly SkinRule[]
+  CHAT_RINGS: readonly string[]
+  RING_VARS: readonly string[]
+  ringVariables(id: string): Record<string, string>
+  ringPreviewCss(): string
   readClassToken(token: string): { module: string; name: string }[]
   indexClassNames(selectorTexts: readonly string[]): Map<string, Map<string, string>>
   createSkinResolver(
@@ -1222,6 +1227,17 @@ describe('preferences', () => {
     expect(legacy({ theme: 'ellinia', backdropEverywhere: true }).backdrop).toBe('frame')
   })
 
+  it('defaults the chat ring for snapshots written before rings existed', () => {
+    const read = (snapshot: Record<string, unknown>): Preference =>
+      internals.readState({
+        getItem: () => JSON.stringify(snapshot),
+        setItem: () => {},
+      })
+    expect(read({ theme: 'elnath' }).ring).toBe('none')
+    expect(read({ theme: 'elnath', ring: 'leaf' }).ring).toBe('leaf')
+    expect(read({ theme: 'elnath', ring: 'ruby' }).ring).toBe('none')
+  })
+
   it('round-trips through storage', () => {
     const values = new Map<string, string>()
     const storage: StorageLike = {
@@ -1256,6 +1272,7 @@ describe('preferences', () => {
       pets: false,
       monsters: ['sprites/monsters/100006_slime.gif', null],
       avatar: false,
+      ring: 'leaf',
     }
     internals.writeState(storage, state)
     expect(storedPreference(values.get(internals.STORAGE_KEY))).toEqual(state)
@@ -1714,6 +1731,9 @@ describe('render', () => {
     expect(settings).toContain('settings.backdrop')
     expect(settings).toContain('settings.layers')
     expect(settings).toContain('settings.wardrobe.gallery')
+    expect(settings).toContain('settings.rings.title')
+    expect(settings).toContain('data-maple-ring="leaf"')
+    expect(settings).toContain('m-ring-sample')
     expect(settings).not.toContain('settings.collection')
     expect(settings).toContain('role="radiogroup"')
 
@@ -1746,9 +1766,10 @@ describe('render', () => {
     for (const key of ['settings.blur', 'settings.scrim', 'settings.glass', 'settings.bright']) {
       expect(markup).toContain(key)
     }
-    expect(markup.match(/data-maple-page="/g)).toHaveLength(6)
+    expect(markup.match(/data-maple-page="/g)).toHaveLength(7)
     expect(markup).toContain('data-maple-page="outfits"')
-    expect(markup.match(/data-maple-choice="/g)).toHaveLength(11)
+    expect(markup).toContain('data-maple-page="rings"')
+    expect(markup.match(/data-maple-choice="/g)).toHaveLength(18)
     expect(markup).toContain('data-maple-preview=')
     expect(markup.match(/type="range"/g)).toHaveLength(4)
     expect(markup).not.toContain('settings.backdropOffHint')
@@ -1960,6 +1981,7 @@ describe('component skin', () => {
     '.h_iMMG_page .h_iMMG_header',
     '._root_l4nv8_9 ._header_l4nv8_16 ._row_l4nv8_26 ._leading_l4nv8_52 ._title_l4nv8_104',
     '._8_ESW_markdown ._8_ESW_compact ._8_ESW_tableScroll ._8_ESW_tableFill ._8_ESW_fenceSeat ._8_ESW_fileLink ._8_ESW_fileMention ._8_ESW_linkIcon',
+    '.AkCqbG_userRow .AkCqbG_userStack .AkCqbG_attachmentRow .AkCqbG_fileCard',
   ])
   const classOf = internals.createSkinResolver(modules)
 
@@ -2049,6 +2071,132 @@ describe('component skin', () => {
     expect(css).not.toContain('border-image')
   })
 
+  it('sits the user bubble above-left of the portrait', () => {
+    const css = internals.composeSkin(internals.SCENE_FALLBACK, classOf, [])
+    // Newer clients wrap UserContent in a display:contents factory outlet, so
+    // the stack needs its own grid placement for the actions to fall below it.
+    expect(css).toContain(
+      '.AkCqbG_userRow.AkCqbG_userRow.AkCqbG_userRow:has([data-maple-avatar]) .AkCqbG_userStack.AkCqbG_userStack.AkCqbG_userStack { grid-column: 2; grid-row: 1; max-width: calc(var(--dsh-chat-content-width, 748px) * 0.702); }',
+    )
+    expect(css).toContain(
+      '.AkCqbG_userRow.AkCqbG_userRow.AkCqbG_userRow [data-maple-avatar] { grid-column: 3; grid-row: 2; align-self: end; }',
+    )
+    // The bubble has a clean speech corner driven by the ring layer, not a
+    // loose pseudo-element tail; its two studs belong to the ring frame.
+    expect(css).toContain(
+      '[data-message-bubble][data-message-bubble][data-message-bubble] { position:relative;border:var(--m-ring-border,',
+    )
+    expect(css).toContain('border-bottom-right-radius:var(--m-ring-corner,5px)')
+    expect(css).toContain(
+      '[data-message-bubble][data-message-bubble][data-message-bubble]::before {',
+    )
+    expect(css).toContain(
+      '[data-message-bubble][data-message-bubble][data-message-bubble]::after {',
+    )
+    expect(css).not.toContain('right:-5px;bottom:10px;')
+  })
+
+  it('equips a chat ring on the bubble frame', () => {
+    expect(internals.CHAT_RINGS).toEqual(['none', 'leaf', 'snow', 'petal', 'star', 'clock', 'neon'])
+    const plain = internals.ringVariables('none')
+    expect(Object.keys(plain).sort()).toEqual([...internals.RING_VARS].sort())
+    expect(plain['--m-ring-jewel-color']).toBe('transparent')
+    expect(internals.ringVariables('missing')).toEqual(plain)
+    for (const id of internals.CHAT_RINGS) {
+      const vars = internals.ringVariables(id) as Record<string, string>
+      expect(Object.keys(vars).sort(), id).toEqual([...internals.RING_VARS].sort())
+      for (const [name, value] of Object.entries(vars)) {
+        expect(value, `${id} ${name}`).not.toContain('undefined')
+      }
+      if (id === 'none') continue
+      expect(vars['--m-ring-border'], id).not.toBe(plain['--m-ring-border'])
+      expect(vars['--m-ring-fill'], id).not.toBe(plain['--m-ring-fill'])
+      expect(vars['--m-ring-jewel-mask'], id).toContain('data:image/svg+xml')
+      expect(vars['--m-ring-jewel-color'], id).not.toBe('transparent')
+      expect(vars['--m-ring-crest-mask'], id).toContain('data:image/svg+xml')
+    }
+    const preview = internals.ringPreviewCss()
+    expect(preview).toContain('.m-ring-sample {')
+    expect(preview).toContain('.m-ring-sample::before {')
+    expect(preview).toContain('.m-ring-sample::after {')
+  })
+
+  it('dresses reading markdown with a reply card and scene ornaments', () => {
+    const css = internals.composeSkin(internals.SCENE_FALLBACK, classOf, [])
+    const rich =
+      '._8_ESW_markdown._8_ESW_markdown._8_ESW_markdown:not(._8_ESW_compact._8_ESW_compact._8_ESW_compact):not([data-markdown-variant="compact"])'
+    const reply = `[data-chat-flow-kind="assistant-step"][data-chat-group-part="response"] ${rich}`
+
+    // The quest-paper card belongs to assistant responses only.
+    expect(css).toContain(`${reply} { position:relative;isolation:isolate;box-sizing:border-box;`)
+    expect(css).toContain(
+      'background:var(--m-facets),var(--m-reflection),linear-gradient(180deg,color-mix(in srgb,var(--m-surf) 90%,transparent),color-mix(in srgb,var(--m-surf) 78%,transparent));',
+    )
+    const cardRules = css
+      .split('\n')
+      .filter((line) => line.includes('{ position:relative;isolation:isolate;'))
+    expect(cardRules).toHaveLength(1)
+    expect(cardRules[0]).toContain(reply)
+    // Compact reasoning rows and document Markdown keep the plain base sheet.
+    expect(css).toContain(
+      '._8_ESW_markdown._8_ESW_markdown._8_ESW_markdown:not(._8_ESW_compact._8_ESW_compact._8_ESW_compact):not([data-markdown-variant="compact"]) h1:not(.sr-only) {',
+    )
+    // Headings, bold, inline code, quotes, rules and tables carry the skin.
+    expect(css).toContain(
+      `${rich} h2:not(.sr-only) { position:relative;display:block;margin:20px 0 10px;`,
+    )
+    expect(css).toContain(`${rich} h4:not(.sr-only) { display:block;width:fit-content;`)
+    // Footnote labels stay hidden under their screen-reader utility class.
+    expect(css).toContain(`${rich} h2:not(.sr-only)::before {`)
+    expect(css).toContain(
+      `${rich} strong { font-weight:700;color:var(--m-ink);background:linear-gradient(180deg,transparent 58%,`,
+    )
+    expect(css).toContain(`${rich} :not(pre) > code { border:1px solid color-mix`)
+    expect(css).toContain(`${rich} blockquote::before { content:"“";`)
+    expect(css).toContain(`${rich} hr::after {`)
+    expect(css).toContain(
+      `${rich} th { background:linear-gradient(180deg,var(--m-plate-soft-2),var(--m-plate-soft));`,
+    )
+    expect(css).toContain(
+      `${rich} tbody tr:nth-child(even) td { background:color-mix(in srgb,var(--m-plate-soft) 42%,transparent); }`,
+    )
+    // Unordered bullets and the checkbox use the scene ornament and plate.
+    expect(css).toContain(
+      `${rich} ul:not(.contains-task-list) > li::before { content:"";position:absolute;left:1px;top:.44em;width:12px;height:12px;background:var(--m-brand);mask: var(--m-ornament)`,
+    )
+    expect(css).toContain(`${rich} input[type="checkbox"]:checked::after {`)
+    // The chip and plaque highlights use the low bevel token the sheet defines.
+    expect(css).toContain('--m-bevel-lo: inset 0 1px 0')
+    // Wide tables stay inside the reply card instead of breaking out to the
+    // chat column.
+    expect(css).toContain(
+      `${reply} .md-table-wide { width:100%;max-width:100%;margin-left:0;padding-left:0; }`,
+    )
+  })
+
+  it('resolves the reading layer for legacy markdown classes', () => {
+    const markdownIndex = Object.keys(internals.SKIN_MODULES).indexOf('markdown')
+    const legacy =
+      '._markdown_13jw0_5 ._compact_13jw0_351 ._tableScroll_13jw0_199 ._tableFill_13jw0_252 ._fenceSeat_13jw0_146 ._fileLink_13jw0_59 ._fileMention_13jw0_92 ._linkIcon_13jw0_101'
+    const selectors = [
+      ...selectorsForEveryModule().filter(
+        (selector) => !selector.startsWith(`.M${markdownIndex}x_`),
+      ),
+      legacy,
+    ]
+    const legacyOf = internals.createSkinResolver(internals.indexClassNames(selectors))
+    const dropped: string[] = []
+    const css = internals.composeSkin(internals.SCENE_FALLBACK, legacyOf, dropped)
+    expect(dropped).toEqual([])
+    expect(legacyOf('markdown', 'markdown')).toBe('_markdown_13jw0_5')
+    expect(css).toContain(
+      '[data-chat-flow-kind="assistant-step"][data-chat-group-part="response"] ._markdown_13jw0_5._markdown_13jw0_5._markdown_13jw0_5:not(._compact_13jw0_351._compact_13jw0_351._compact_13jw0_351):not([data-markdown-variant="compact"]) {',
+    )
+    expect(css).toContain(
+      '._markdown_13jw0_5._markdown_13jw0_5._markdown_13jw0_5:not(._compact_13jw0_351._compact_13jw0_351._compact_13jw0_351):not([data-markdown-variant="compact"]) ul:not(.contains-task-list) > li::before {',
+    )
+  })
+
   it('adds the glass, frame and avatar layers on request', () => {
     const classOfEvery = internals.createSkinResolver(
       internals.indexClassNames(selectorsForEveryModule()),
@@ -2065,7 +2213,9 @@ describe('component skin', () => {
     expect(css).toContain('[data-slot="sidebar"][data-slot="sidebar"][data-slot="sidebar"]')
     expect(css).toContain('[data-conversation-scroll][data-conversation-scroll]')
     expect(css).toContain('background:var(--m-inlay),var(--m-cap),var(--m-plate-fill)')
-    expect(css).toContain('background:var(--m-corner),linear-gradient(165deg')
+    expect(css).toContain(
+      'background:var(--m-ring-fill,var(--m-corner,none),linear-gradient(165deg',
+    )
     expect(css).toContain('background:var(--m-inlay),var(--m-corner),var(--m-reflection)')
     expect(css).toContain('background:var(--m-inlay),var(--m-cap),var(--m-paper)')
     expect(css).toContain(

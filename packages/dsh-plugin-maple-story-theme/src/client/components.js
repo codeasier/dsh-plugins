@@ -1,3 +1,6 @@
+import { MARKDOWN_RULES } from './markdown.js'
+import { bubbleRules } from './rings.js'
+
 const silhouette = 'border-radius:var(--m-radius); corner-shape:var(--m-shape);'
 const panel = `${silhouette} border:var(--m-frame); background:var(--m-paper); box-shadow:var(--m-polish), var(--m-depth);`
 const selected =
@@ -150,19 +153,19 @@ const SKIN_RULES = [
       'align-items: end; column-gap: 8px; row-gap: 6px;',
   ],
   ['{user.userRow}:has([data-maple-avatar]) > *', 'grid-column: 2;'],
+  // The client wraps UserContent in a factory outlet anchor (display:contents)
+  // in newer releases, so place the stack explicitly rather than only through
+  // direct children. Actions stay in the second row, below the bubble.
   [
     '{user.userRow}:has([data-maple-avatar]) {user.userStack}',
-    'max-width: calc(var(--dsh-chat-content-width, 748px) * 0.702);',
+    'grid-column: 2; grid-row: 1; max-width: calc(var(--dsh-chat-content-width, 748px) * 0.702);',
   ],
-  ['{user.userRow} [data-maple-avatar]', 'grid-column: 3; grid-row: 1;'],
-  [
-    tripleAttributes('[data-message-bubble]'),
-    `${silhouette} position:relative; border:var(--m-frame);border-bottom-right-radius:5px;background:var(--m-corner),linear-gradient(165deg,var(--m-bubble-hi),var(--m-bubble) 80%);box-shadow:var(--m-polish),var(--m-float);`,
-  ],
-  [
-    `${tripleAttributes('[data-message-bubble]')}::after`,
-    'content:"";position:absolute;pointer-events:none;right:-5px;bottom:10px;width:8px;height:8px;background:var(--m-bubble);border-top:var(--m-frame);border-right:var(--m-frame);transform:rotate(45deg);',
-  ],
+  // The portrait stands on the second row, below and to the right of the
+  // bubble, so the message sits at its upper-left like a player's speech bubble.
+  ['{user.userRow} [data-maple-avatar]', 'grid-column: 3; grid-row: 2; align-self: end;'],
+  // The bubble surface and its ring studs come from the ring layer; the plain
+  // bubble uses the scene frame with a tidy speech corner (no loose tail).
+  ...bubbleRules(tripleAttributes('[data-message-bubble]')),
   [
     '[data-step-process] button[data-process-activity]',
     'display: inline-flex; align-items: center; gap: 6px; width: fit-content;' +
@@ -259,6 +262,7 @@ const SKIN_RULES = [
   ['{markdown.markdown} hr', 'border-top: 2px dotted var(--m-ink-3);'],
   ['{markdown.markdown} th', 'background: var(--m-plate-soft);'],
   ['{markdown.markdown} li::marker', 'color: var(--m-brand);'],
+  ...MARKDOWN_RULES,
   [
     '.md-code-block.md-code-block',
     `${silhouette} border:var(--m-frame);background:var(--m-code);overflow:hidden;box-shadow:var(--m-sill),var(--m-float);`,
