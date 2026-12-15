@@ -27,6 +27,20 @@ describe('wardrobe library', () => {
       parseOutfit({ ...original, state: { ...state, theme: 'unknown' } }, normalize),
     ).toBeNull()
   })
+  it('loads outfits saved before chat rings existed', () => {
+    const withRing = (input) => ({
+      ...state,
+      ring: input.ring ?? 'none',
+      mascotAsset: input.mascotAsset,
+    })
+    expect(parseOutfit(original, withRing)).toEqual({
+      format: FORMAT,
+      name: 'Ice',
+      state: { ...state, ring: 'none' },
+    })
+    const ringed = { ...original, state: { ...state, ring: 'snow' } }
+    expect(parseOutfit(ringed, withRing)).toEqual(ringed)
+  })
   it('restores valid entries once and discards retired favorites', () => {
     const data = { outfits: [original, {}, original], favorites: ['a.gif', 'a.gif', 'retired.png'] }
     expect(loadLibrary({ getItem: () => JSON.stringify(data) }, normalize, /retired/)).toEqual({

@@ -121,8 +121,13 @@ Appearance control keeps showing the real preference.
   idle; while the session runs they hop with a `...` bubble while waiting and
   wiggle with a `!` while tokens stream; they cheer once when a run ends.
   Clicking one plays a hit animation and floats a damage number, MISS or LOVE.
-  **My portrait** puts the hero sprite next to each message you
-  send, through the client's own `conversation.chat.user.before` seat.
+  **My portrait** stands below and to the right of each message you send, so
+  the bubble floats at its upper-left while the time and action row sits below,
+  like a player speaking; it uses the client's own
+  `conversation.chat.user.before` seat. **Chat bubble rings** (Settings → Maple
+  Story Theme → Rings) equip one of six frames around your own bubbles — maple
+  leaf, snow crystal, blossom, starlight, clockwork or neon — and the plain
+  bubble stays available as **No ring**.
 - **Local collection gallery.** When `~/MapleStory_Collection` exists, **Local
   collection** on the settings page lists its monsters (15 animated GIFs),
   bosses (31 animated GIFs), heroes (26), maps (23) and wallpapers in tabs.
@@ -173,7 +178,8 @@ Appearance control keeps showing the real preference.
   sidebar's new-session button becomes a glossy plate with an ink frame and a
   bottom lip, panel icons sit in beveled slots, and the current session row,
   the switcher tabs and the project card each become a plate. The chat bubble
-  gets a frame and a tail with the selected character beside it. Tool rows,
+  gets a ring frame and corner studs, with the selected character below-right
+  of it. Tool rows,
   process groups, code blocks (with a title plate), the composer (an ornament
   resting on its frame, cleared where the companions stand), the send button,
   menus, dialogs, toasts, switches and inputs all take the game's window frame,
@@ -184,6 +190,17 @@ Appearance control keeps showing the real preference.
   module by its member names, and drops the rules whose classes a build does
   not have, so a client upgrade loses one rule at a time instead of the whole
   sheet.
+- **Markdown reading style.** Assistant replies sit on a translucent quest-paper
+  card with the scene's corner artwork and a faint corner seal. Headings become
+  an ornamented chapter rule, a ribboned section bar, a side-bar subsection and
+  a small tag; unordered bullets use the scene ornament (a maple leaf,
+  snowflake, petal, star, clock or bolt, depending on the scene); quotes read as
+  scroll cards, tables as ruled ledgers with zebra rows and images as framed
+  windows. Bold runs carry a scene-colored marker stroke, task checkboxes use
+  the brand plate, and inline code, links, rules and footnotes follow the same
+  plates. Compact reasoning rows keep the lighter base sheet; Markdown in
+  documents, plans and tools gets the same typography without the reply card,
+  and wide tables scroll inside the reply card instead of breaking out of it.
 - **Wardrobe.** Open **Settings → Maple Story Theme** for scenes, companions,
   interface, backdrop and gallery. Hover or focus a scene to try it, then click
   to save it. The light/dark preview does not change the host appearance.

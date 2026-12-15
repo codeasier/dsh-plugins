@@ -48,6 +48,8 @@ export function parseOutfit(data, normalize) {
       !Object.hasOwn(data.state, key)
     )
       continue
+    // Outfits saved before chat rings existed carry no `ring` field.
+    if (key === 'ring' && !Object.hasOwn(data.state, key) && value === 'none') continue
     if (JSON.stringify(value) !== JSON.stringify(data.state[key])) return null
   }
   if (
