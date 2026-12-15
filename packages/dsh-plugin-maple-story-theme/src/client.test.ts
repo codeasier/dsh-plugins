@@ -240,7 +240,11 @@ interface ClientInternals {
   en: Record<string, string>
   zh: Record<string, string>
   CAST: readonly { id: string; art: unknown }[]
-  CollectionCard: React.ComponentType<{ t: (key: string) => string; initialTab?: string }>
+  CollectionCard: React.ComponentType<{
+    t: (key: string) => string
+    initialTab?: string
+    openParty?: () => void
+  }>
   MaplePanel: React.ComponentType<{ title: string; children?: React.ReactNode }>
   Slider: React.ComponentType<{
     label: string
@@ -1891,6 +1895,37 @@ describe('render', () => {
     expect(renderToStaticMarkup(React.createElement(frame, { hero: true }, null))).not.toContain(
       '<img',
     )
+  })
+
+  it('explains a device without the collection instead of failing', () => {
+    internals.setCollection({ status: 'missing', available: false, categories: [] })
+    const t = (key: string) => key
+    const markup = renderToStaticMarkup(
+      React.createElement(internals.CollectionCard, { t, openParty: () => {} }),
+    )
+    expect(markup).toContain('data-collection-state="missing"')
+    expect(markup).toContain('settings.collectionMissing')
+    expect(markup).toContain('settings.collectionMissingHint')
+    expect(markup).toContain('settings.collectionMissingRoot')
+    expect(markup).toContain('settings.collectionUseCast')
+    expect(markup).toContain('~/MapleStory_Collection')
+    expect(markup).not.toContain('settings.collectionErrorHint')
+    // The summary names the fallbacks instead of reporting a failed image load.
+    expect(markup).toContain('settings.collectionBuiltInBackdrop')
+    expect(markup).toContain('settings.collectionBuiltInCurrent')
+    expect(markup).not.toContain('settings.collectionRetryImage')
+
+    internals.setCollection({
+      status: 'error',
+      available: false,
+      categories: [],
+      error: 'HTTP 500',
+    })
+    const failed = renderToStaticMarkup(React.createElement(internals.CollectionCard, { t }))
+    expect(failed).toContain('data-collection-state="error"')
+    expect(failed).toContain('HTTP 500')
+    expect(failed).toContain('settings.collectionErrorHint')
+    expect(failed).not.toContain('settings.collectionMissingHint')
   })
 
   it('renders the ready collection with search, slots and the live preview', () => {
