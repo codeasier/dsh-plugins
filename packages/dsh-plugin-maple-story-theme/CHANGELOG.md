@@ -1,5 +1,12 @@
 # @codeasier/dsh-plugin-maple-story-theme
 
+## 0.1.4
+
+### Patch Changes
+
+- 9446c12: Give reading Markdown a Maple Story layer: assistant replies sit on a translucent quest-paper card with scene corners and a faint corner seal; headings become an ornamented chapter rule, a ribboned section bar, a side-bar subsection and a small tag; unordered bullets use the scene ornament; quotes become scroll cards; tables become ruled ledgers with a plate header, zebra rows and hover traces; bold runs carry a scene-tinted marker stroke; task checkboxes, inline code, links, rules, images and footnotes follow the same plates. Compact reasoning rows keep the lighter base sheet; Markdown in documents, plans and tools gets the same reading type without the card, and wide tables scroll inside the reply card.
+- 9446c12: Place each user message at the upper-left of the player portrait, with the timestamp/copy/rewind row below the bubble, and finish the bubble's speech corner cleanly instead of drawing a loose tail. Add equippable chat bubble rings under Settings → Maple Story Theme → Rings (maple leaf, snow crystal, blossom, starlight, clockwork and neon): each ring changes the bubble border, tint and corner studs, while No ring keeps the plain bubble. The original layout returns when the portrait is turned off.
+
 ## 0.1.3
 
 ### Patch Changes
