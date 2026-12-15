@@ -1,5 +1,11 @@
 # @codeasier/dsh-plugin-maple-story-theme
 
+## 0.1.8
+
+### Patch Changes
+
+- 481c9e9: Let a private build carry the local collection. `collectionRoot: bundled` makes the Host read `assets/collection` inside the installed package, and `node scripts/pack-collection.mjs` produces a private tarball with the artwork inside it for installing on another device of your own. The published package still ships no Nexon artwork: keep that tarball private and do not publish or redistribute it.
+
 ## 0.1.7
 
 ### Patch Changes
