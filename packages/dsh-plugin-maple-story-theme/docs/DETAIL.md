@@ -21,6 +21,7 @@ and a sprite inspector with a per-sprite facing: the inspector reads the
 folder convention (monsters and bosses look left, heroes look right) and saves
 an exception for one sprite. The chat portraits look toward the conversation,
 so the assistant portrait faces right and the player's portrait faces left,
-mirroring a sprite drawn the other way.
+mirroring a sprite drawn the other way. The inspector previews that result for
+the selected portrait slot, and picking the folder default clears the exception.
 
 ![The settings page with its scene presets](preview.png)
