@@ -41,6 +41,17 @@ it('uses the assistant image only for response rows', () => {
   expect(assistantCss('data:image/gif;base64,AA')).toContain('data-chat-flow-kind="assistant-step"')
   expect(assistantCss()).toContain('🧙')
 })
+it('places the portrait on the response row, streaming or settled', () => {
+  const css = assistantCss('data:image/gif;base64,AA')
+  expect(css).toContain(
+    '[data-chat-flow-kind="assistant-step"][data-chat-group-part="response"]{position:relative;min-height:36px}',
+  )
+  // The row itself carries the portrait, so no selection marker is needed and
+  // the portrait does not move when a streaming reply settles.
+  expect(css).not.toContain('data-text-interaction-source')
+  expect(css).toMatch(/::before\{content:/)
+  expect(css).toContain('@media(max-width:680px)')
+})
 it('mirrors an assistant portrait that looks the other way', () => {
   expect(assistantCss('data:image/gif;base64,AA', true)).toContain('transform:scaleX(-1)')
   expect(assistantCss('data:image/gif;base64,AA', false)).not.toContain('scaleX(-1)')

@@ -32,6 +32,7 @@ import { FEEDBACK_CSS, feedbackStep, LOOT_CSS } from './src/client/feedback.js'
 import { HUD_CSS } from './src/client/gauges.js'
 import { surfaceTokens } from './src/client/geometry.js'
 import { assistantCss, dragHandlers, POSITION_KEY, readPositions } from './src/client/identity.js'
+import { portraitColumnCss } from './src/client/layout.js'
 import {
   FRAME_ART,
   FRAME_MATERIALS,
@@ -1073,7 +1074,9 @@ window.__ModuleLoader__.load({
      * collects the rule templates this page could not resolve. `options`
      * selects the optional layers: the glass panels of the frame-wide
      * backdrop, the classic window frames, and the assistant avatar
-     * (`assistantFlip` mirrors a portrait whose artwork looks the other way). */
+     * (`assistantFlip` mirrors a portrait whose artwork looks the other way).
+     * `assistant` and `userAvatar` also reserve the portrait gutters in the chat
+     * column (both once either is on), keeping every content row on one axis. */
     function composeSkin(scene, classOf, dropped, options = {}) {
       const lines = [`/* ${PACKAGE_ID} component skin: ${scene.id} */`]
       for (const mode of ['light', 'dark']) {
@@ -1115,6 +1118,14 @@ window.__ModuleLoader__.load({
       if (options.pets) {
         const stack = resolveSelector('{conversation.composerStack}', classOf)
         if (stack) lines.push(compactTaskCss(stack))
+      }
+      if (options.assistant || options.userAvatar) {
+        lines.push(
+          portraitColumnCss({
+            assistant: options.assistant === true,
+            user: options.userAvatar === true,
+          }),
+        )
       }
       if (options.assistant)
         lines.push(assistantCss(options.assistantUrl, options.assistantFlip === true))
@@ -6754,6 +6765,7 @@ window.__ModuleLoader__.load({
             assistant: state.assistant,
             assistantUrl: assetCache.get(state.assistantAsset)?.url,
             assistantFlip: portraitFlip('assistant', assistantFacing),
+            userAvatar: state.avatar,
           },
         )
         if (skinElement.textContent !== css) skinElement.textContent = css
