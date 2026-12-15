@@ -1,5 +1,11 @@
 # @codeasier/dsh-plugin-maple-story-theme
 
+## 0.1.5
+
+### Patch Changes
+
+- 5090abb: Give collection sprites a facing. The gallery inspector shows the folder default — monsters and bosses look left, heroes look right — and can set one sprite to left, right or front; the exceptions persist in `dsh.maple-story-theme.facing.v1`. The assistant portrait now looks right and my own portrait looks left, so a sprite drawn the other way is mirrored as a portrait, a front-facing drawing is never flipped, and the party preview shows the same orientation as the chat.
+
 ## 0.1.4
 
 ### Patch Changes
