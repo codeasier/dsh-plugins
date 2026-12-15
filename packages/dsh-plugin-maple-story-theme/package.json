@@ -1,6 +1,6 @@
 {
   "name": "@codeasier/dsh-plugin-maple-story-theme",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "description": "A Maple Story theme for the DSH Web client: eleven scene presets, a window-wide backdrop behind glass panels, colors that follow the picture, status bars and companions on the composer.",
   "keywords": [
     "dsh-plugin",

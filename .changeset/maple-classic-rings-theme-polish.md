@@ -1,5 +1,0 @@
----
-'@codeasier/dsh-plugin-maple-story-theme': patch
----
-
-Add classic MapleStory chat bubbles and polish every scene. The rings page now groups the plain bubble, eight classic chat bubbles modeled on old MapleStory chat — Say, Whisper, Party, Friend, Guild, Alliance, Megaphone and Super Megaphone — and the six scene rings. The six chat channels get original badges and short down-right speech tails; the two megaphones become striped broadcast banners; all fills mix the channel or ring accent into the current scene bubble at a mode-aware share so dark themes keep readable ink. Each scene's plain bubble now carries its own frame weight, brand-tinted outline, speech corner, gloss streak and halo, and selected rows and tabs pick up the scene glow. Palettes, corners, crops and border art were recalibrated to separate neighbouring scenes while links, primary fills, the Go gradient, input borders, Q&A headers and focus rings meet stronger contrast targets; the sidebar column now frosts the wallpaper like the chat column.
