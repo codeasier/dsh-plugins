@@ -245,7 +245,7 @@ The Host declares one optional key:
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
-| `collectionRoot` | string | `~/MapleStory_Collection` | Directory the collection routes read. `~` expands to the home directory. |
+| `collectionRoot` | string | `~/MapleStory_Collection` | Directory the collection routes read, or `bundled` for the copy inside a private build. `~` expands to the home directory. |
 
 Override it in the profile's `cordis.patch.yml` when the collection lives
 elsewhere:
@@ -258,6 +258,28 @@ elsewhere:
 ```
 
 `config` is replaced wholesale, never deep-merged.
+
+### Private build with the collection
+
+The published package never carries the artwork, so a second device starts
+without a collection. To make a one-file offline install for devices you own,
+run this from the repository checkout:
+
+```sh
+node scripts/pack-collection.mjs            # reads ~/MapleStory_Collection
+node scripts/pack-collection.mjs --source /path/to/MapleStory_Collection
+```
+
+The script packs the normal release file list, copies the collection into
+`assets/collection`, and writes a private tarball to `.pack/`. Install it on the
+other device with `dsh plugin --profile <profile> add <tarball>`: the Host reads
+the bundled copy automatically when `~/MapleStory_Collection` is absent, and
+`collectionRoot: bundled` forces it even when the home folder exists. The
+bundled copy is read-only and goes through the same path checks as a folder on
+disk.
+
+Keep the tarball private: it contains Nexon artwork that is not covered by this
+package's MIT license, so do not publish it, commit it, or hand it out.
 
 The Host registers two read-only routes. `GET /api/maple-story-theme/manifest`
 returns manifest version 2 with the categories `monsters`, `bosses`, `heroes`,

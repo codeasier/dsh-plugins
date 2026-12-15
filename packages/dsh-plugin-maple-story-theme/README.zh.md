@@ -171,7 +171,7 @@ Host 声明一个可选键：
 
 | 键 | 类型 | 默认值 | 含义 |
 |---|---|---|---|
-| `collectionRoot` | string | `~/MapleStory_Collection` | 素材库路由读取的目录；`~` 展开为用户主目录。 |
+| `collectionRoot` | string | `~/MapleStory_Collection` | 素材库路由读取的目录；填 `bundled` 表示读取私用安装包内的副本；`~` 展开为用户主目录。 |
 
 素材库不在默认位置时，在 profile 的 `cordis.patch.yml` 中覆盖：
 
@@ -183,6 +183,25 @@ Host 声明一个可选键：
 ```
 
 `config` 整体替换，不做深合并。
+
+### 带素材的私用安装包
+
+公开发布的包不含素材，所以换一台设备就没有素材库。要给自己名下的设备做「一个文件装好」，
+在仓库里运行：
+
+```sh
+node scripts/pack-collection.mjs            # 读取 ~/MapleStory_Collection
+node scripts/pack-collection.mjs --source /用户/素材库路径
+```
+
+脚本按正常发布包的文件清单打包，把素材库复制进 `assets/collection`，最后在 `.pack/`
+生成私用 tarball。到另一台设备上用 `dsh plugin --profile <profile> add <tarball>` 安装：
+当 `~/MapleStory_Collection` 不存在时 Host 会自动读包内副本；把这个键写成
+`collectionRoot: bundled` 则即使主目录有素材库也强制用包内副本。包内素材是只读的，
+走与磁盘目录相同的路径校验。
+
+请把这个 tarball 当作私人物品：其中的素材版权归 Nexon，不受本包 MIT 许可证覆盖，
+不要发布、不要提交到仓库，也不要分发给别人。
 
 Host 注册两个只读路由。`GET /api/maple-story-theme/manifest` 返回版本 2 的清单，
 包含 `monsters`、`bosses`、`heroes`、`stills`、`maps` 与 `wallpapers` 六个分类；

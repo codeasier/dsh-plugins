@@ -23,5 +23,9 @@ an exception for one sprite. The chat portraits look toward the conversation,
 so the assistant portrait faces right and the player's portrait faces left,
 mirroring a sprite drawn the other way. The inspector previews that result for
 the selected portrait slot, and picking the folder default clears the exception.
+The Host reads the artwork from `~/MapleStory_Collection`; a private build made
+with `scripts/pack-collection.mjs` can carry the same folder under
+`assets/collection`, which the Host uses when the home folder is absent
+(`collectionRoot: bundled` forces it).
 
 ![The settings page with its scene presets](preview.png)

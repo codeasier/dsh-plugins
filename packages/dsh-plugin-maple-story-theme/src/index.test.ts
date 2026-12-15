@@ -1,5 +1,5 @@
 import { mkdir, mkdtemp, open, rm, symlink, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
 import type { Context } from '@deepseek-ai/cordis'
@@ -10,6 +10,7 @@ import {
   apply,
   buildManifest,
   type CollectionItem,
+  expandRoot,
   MANIFEST_ROUTE,
   name,
   prettyName,
@@ -459,6 +460,63 @@ beforeAll(async () => {
 afterAll(async () => {
   await rm(root, { recursive: true, force: true })
   await rm(lab, { recursive: true, force: true })
+})
+
+describe('collection root', () => {
+  it('expands the home folder, absolute paths and the bundled copy', () => {
+    expect(expandRoot('', '/pkg')).toBe(join(homedir(), 'MapleStory_Collection'))
+    expect(expandRoot('   ', '/pkg')).toBe(join(homedir(), 'MapleStory_Collection'))
+    expect(expandRoot('~/art', '/pkg')).toBe(join(homedir(), 'art'))
+    expect(expandRoot('/tmp/art', '/pkg')).toBe('/tmp/art')
+    expect(expandRoot('bundled', '/pkg')).toBe(join('/pkg', 'assets', 'collection'))
+  })
+
+  it('reads a collection carried inside a private build', async () => {
+    const base = await mkdtemp(join(tmpdir(), 'maple-bundled-'))
+    try {
+      await fixture('assets/collection/sprites/monsters/100002_red_snail.gif', gif(35, 34, 1), base)
+      await fixture('assets/collection/heroes/sprites/Adele_3001950.gif', gif(55, 69, 2), base)
+      const manifest = await buildManifest('bundled', base)
+      expect(manifest.available).toBe(true)
+      expect(manifest.root).toBe('bundled')
+      expect(manifest.categories.map((category) => category.id)).toEqual(['monsters', 'heroes'])
+      expect(manifest.categories[0]?.items[0]).toMatchObject({
+        id: 'sprites/monsters/100002_red_snail.gif',
+        name: 'Red Snail',
+        width: 35,
+        height: 34,
+      })
+      // The asset route reads the same copy inside the package.
+      const request = new Request(
+        `http://host${ASSET_ROUTE}?path=sprites/monsters/100002_red_snail.gif`,
+      )
+      const response = await serveAsset(request, 'bundled', base)
+      expect(response.status).toBe(200)
+      expect(response.headers.get('content-type')).toBe('image/gif')
+    } finally {
+      await rm(base, { recursive: true, force: true })
+    }
+  })
+
+  it('falls back to the bundled copy when the home folder is absent', async () => {
+    const home = await mkdtemp(join(tmpdir(), 'maple-home-'))
+    const base = await mkdtemp(join(tmpdir(), 'maple-pkg-'))
+    const previous = process.env.HOME
+    try {
+      process.env.HOME = home
+      expect(expandRoot('', base)).toBe(join(home, 'MapleStory_Collection'))
+      await fixture('assets/collection/sprites/monsters/100006_slime.gif', gif(35, 34, 1), base)
+      expect(expandRoot('', base)).toBe(join(base, 'assets', 'collection'))
+      // An explicit path is never redirected, and `bundled` always wins.
+      expect(expandRoot('/tmp/art', base)).toBe('/tmp/art')
+      expect(expandRoot('bundled', base)).toBe(join(base, 'assets', 'collection'))
+    } finally {
+      if (previous === undefined) delete process.env.HOME
+      else process.env.HOME = previous
+      await rm(home, { recursive: true, force: true })
+      await rm(base, { recursive: true, force: true })
+    }
+  })
 })
 
 describe('collection manifest', () => {

@@ -36,6 +36,7 @@
     "check:conventions": "node scripts/check-conventions.mjs",
     "check:docs": "node scripts/check-docs.mjs",
     "pack:check": "node scripts/check-packs.mjs",
+    "pack:collection": "node scripts/pack-collection.mjs",
     "new": "node scripts/create-plugin.mjs",
     "sync:registry": "node scripts/sync-registry.mjs",
     "install:local": "node scripts/install-local.mjs",
