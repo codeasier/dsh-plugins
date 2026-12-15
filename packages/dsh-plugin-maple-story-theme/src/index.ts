@@ -14,10 +14,12 @@
  */
 
 import type { Dirent } from 'node:fs'
+import { existsSync } from 'node:fs'
 import type { FileHandle } from 'node:fs/promises'
 import { open, readdir, readFile, realpath, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { extname, join, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
@@ -33,6 +35,12 @@ export const ASSET_ROUTE = '/api/maple-story-theme/asset'
 
 /** Largest image the asset route will serve (bytes). */
 const MAX_ASSET_BYTES = 16 * 1024 * 1024
+
+/** Package directory, the base a private build may carry the collection under. */
+const PACKAGE_ROOT = fileURLToPath(new URL('..', import.meta.url))
+
+/** Folder inside a private build that holds a bundled collection. */
+const BUNDLED_FOLDER = join('assets', 'collection')
 
 // Keep in sync with the browser's saved-preference migration, including unlabelled art.
 const SEQUEL_ASSET =
@@ -139,7 +147,8 @@ export interface CollectionManifest {
 
 /** Tunables for the collection reader. */
 export interface Config {
-  /** Directory holding the MapleStory collection. */
+  /** Directory holding the MapleStory collection; `bundled` reads the copy
+   * inside a private build. */
   collectionRoot: string
 }
 
@@ -148,7 +157,9 @@ export const Config: z<Config> = z.object({
   collectionRoot: z
     .string()
     .default('~/MapleStory_Collection')
-    .description('Directory holding the local MapleStory collection.'),
+    .description(
+      'Directory holding the local MapleStory collection, or `bundled` for the copy shipped inside a private build.',
+    ),
 })
 
 /** The subset of the Host Connection service this plugin needs. */
@@ -212,12 +223,24 @@ export function apply(ctx: Context, config: Config): void {
 }
 
 /**
- * Expand `~`, then resolve a configured collection root.
- * @param setting - configured path.
+ * Expand `~`, then resolve a configured collection root. `bundled` names the
+ * copy a private build carries, so a device can run the theme with the
+ * collection inside the package and nothing in its home folder.
+ * @param setting - configured path, `bundled`, or `''` for the default.
+ * @param base - package directory the bundled copy hangs off; tests override it.
  * @returns absolute path.
  */
-export function expandRoot(setting: string): string {
+export function expandRoot(setting: string, base: string = PACKAGE_ROOT): string {
   const value = setting.trim() === '' ? '~/MapleStory_Collection' : setting.trim()
+  if (value === 'bundled') return join(base, BUNDLED_FOLDER)
+  // A private build carries the collection inside the package; when the home
+  // folder is absent, read that copy instead of reporting an empty collection.
+  if (value === '~/MapleStory_Collection' || value === '~\\MapleStory_Collection') {
+    const home = join(homedir(), 'MapleStory_Collection')
+    if (existsSync(home)) return home
+    const bundled = join(base, BUNDLED_FOLDER)
+    return existsSync(bundled) ? bundled : home
+  }
   if (value === '~') return homedir()
   if (value.startsWith('~/') || value.startsWith('~\\')) return join(homedir(), value.slice(2))
   return resolve(value)
@@ -231,10 +254,14 @@ export function expandRoot(setting: string): string {
  * than dropped or thrown.
  *
  * @param setting - configured collection root.
+ * @param base - package directory the bundled copy hangs off; tests override it.
  * @returns the manifest, with no categories when the root is absent.
  */
-export async function buildManifest(setting: string): Promise<CollectionManifest> {
-  const root = expandRoot(setting)
+export async function buildManifest(
+  setting: string,
+  base: string = PACKAGE_ROOT,
+): Promise<CollectionManifest> {
+  const root = expandRoot(setting, base)
   const categories: CollectionCategory[] = []
   for (const spec of CATEGORY_SPECS) {
     const dir = join(root, spec.dir)
@@ -296,9 +323,14 @@ export async function buildManifest(setting: string): Promise<CollectionManifest
  *
  * @param setting - configured collection root.
  * @param relative - `path` query parameter.
+ * @param base - package directory the bundled copy hangs off; tests override it.
  * @returns absolute real file path, or undefined when the request is invalid.
  */
-export async function resolveAsset(setting: string, relative: string): Promise<string | undefined> {
+export async function resolveAsset(
+  setting: string,
+  relative: string,
+  base: string = PACKAGE_ROOT,
+): Promise<string | undefined> {
   if (
     SEQUEL_ASSET.test(relative) ||
     relative === '' ||
@@ -313,7 +345,7 @@ export async function resolveAsset(setting: string, relative: string): Promise<s
   if (segments.some((segment) => segment === '' || segment === '.' || segment === '..')) {
     return undefined
   }
-  const root = expandRoot(setting)
+  const root = expandRoot(setting, base)
   const candidate = resolve(root, ...segments)
   try {
     const realRoot = await realpath(root)
@@ -332,12 +364,17 @@ export async function resolveAsset(setting: string, relative: string): Promise<s
  * Serve one image from the collection, or a 404 for an invalid path.
  * @param request - the authenticated Fetch request.
  * @param setting - configured collection root.
+ * @param base - package directory the bundled copy hangs off; tests override it.
  * @returns image response with a private cache header.
  */
-export async function serveAsset(request: Request, setting: string): Promise<Response> {
+export async function serveAsset(
+  request: Request,
+  setting: string,
+  base: string = PACKAGE_ROOT,
+): Promise<Response> {
   const url = new URL(request.url)
   const relative = url.searchParams.get('path') ?? ''
-  const file = await resolveAsset(setting, relative)
+  const file = await resolveAsset(setting, relative, base)
   if (file === undefined) return new Response('not found', { status: 404 })
   try {
     const bytes = await readFile(file)
