@@ -26,6 +26,9 @@ the selected portrait slot, and picking the folder default clears the exception.
 Both portraits sit in dedicated gutters of the chat column, so the assistant
 reply, tool and edited-file cards, the player's bubble and the composer stay on
 one content axis while the assistant portrait is also visible during streaming.
+Assistant question prompts and the player's recorded answers use the same
+quest-paper card language: a tagged question with a Q marker and a highlighted
+answer plate with an A marker, under the equipped bubble ring.
 The Host reads the artwork from `~/MapleStory_Collection`; a private build made
 with `scripts/pack-collection.mjs` can carry the same folder under
 `assets/collection`, which the Host uses when the home folder is absent
