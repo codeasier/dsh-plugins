@@ -1,4 +1,5 @@
 import { MARKDOWN_RULES } from './markdown.js'
+import { QUESTION_RULES } from './questions.js'
 import { bubbleRules } from './rings.js'
 
 const silhouette = 'border-radius:var(--m-radius); corner-shape:var(--m-shape);'
@@ -166,6 +167,9 @@ const SKIN_RULES = [
   // The bubble surface and its ring studs come from the ring layer; the plain
   // bubble uses the scene frame with a tidy speech corner (no loose tail).
   ...bubbleRules(tripleAttributes('[data-message-bubble]')),
+  // The assistant's question and the user's answer use the same ring and a
+  // quest-paper question/answer treatment.
+  ...QUESTION_RULES,
   [
     '[data-step-process] button[data-process-activity]',
     'display: inline-flex; align-items: center; gap: 6px; width: fit-content;' +

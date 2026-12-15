@@ -131,6 +131,12 @@ Appearance control keeps showing the real preference.
   Story Theme → Rings) equip one of six frames around your own bubbles — maple
   leaf, snow crystal, blossom, starlight, clockwork or neon — and the plain
   bubble stays available as **No ring**.
+- **Question blocks.** When the assistant asks you to choose and you answer,
+  the recorded reply is drawn as a quest-paper card rather than a plain client
+  bubble: each question gets a small header tag and a `Q` marker, and each
+  answer sits in a highlighted plate with an `A` marker. The card uses the
+  equipped bubble ring and follows the same left/right content axis as the
+  surrounding messages.
 - **Local collection gallery.** When `~/MapleStory_Collection` exists, **Local
   collection** on the settings page lists its monsters (15 animated GIFs),
   bosses (31 animated GIFs), heroes (26), maps (23) and wallpapers in tabs.

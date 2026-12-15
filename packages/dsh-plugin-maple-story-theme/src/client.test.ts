@@ -2071,6 +2071,7 @@ describe('component skin', () => {
     '._root_l4nv8_9 ._header_l4nv8_16 ._row_l4nv8_26 ._leading_l4nv8_52 ._title_l4nv8_104',
     '._8_ESW_markdown ._8_ESW_compact ._8_ESW_tableScroll ._8_ESW_tableFill ._8_ESW_fenceSeat ._8_ESW_fileLink ._8_ESW_fileMention ._8_ESW_linkIcon',
     '.AkCqbG_userRow .AkCqbG_userStack .AkCqbG_attachmentRow .AkCqbG_fileCard',
+    '.RZvdfa_row .RZvdfa_bubbleWidth .RZvdfa_bubble .RZvdfa_text .RZvdfa_details .RZvdfa_question .RZvdfa_header .RZvdfa_answer .RZvdfa_actions .RZvdfa_time .RZvdfa_action',
   ])
   const classOf = internals.createSkinResolver(modules)
 
@@ -2228,6 +2229,25 @@ describe('component skin', () => {
     // With neither portrait there is nothing to reserve.
     expect(internals.composeSkin(internals.SCENE_FALLBACK, classOf, [])).not.toContain(
       '--m-chat-left-gutter',
+    )
+  })
+
+  it('turns the assistant question and user answer into a quest-paper block', () => {
+    const css = internals.composeSkin(internals.SCENE_FALLBACK, classOf, [])
+    // The client renders the reply through UserMessageBubble without the
+    // chat-bubble marker, so the theme has to give it the ring surface itself.
+    expect(css).toContain(
+      '.RZvdfa_bubble.RZvdfa_bubble.RZvdfa_bubble { position:relative;border:var(--m-ring-border,',
+    )
+    expect(css).toContain('.RZvdfa_bubble.RZvdfa_bubble.RZvdfa_bubble { padding: 13px 16px 14px; }')
+    expect(css).toContain(
+      '.RZvdfa_question.RZvdfa_question.RZvdfa_question::before { content: "Q";',
+    )
+    expect(css).toContain('.RZvdfa_answer.RZvdfa_answer.RZvdfa_answer::before { content: "A";')
+    expect(css).toContain('.RZvdfa_header.RZvdfa_header.RZvdfa_header {')
+    expect(css).toContain('border-inline-start: 3px solid var(--m-brand)')
+    expect(css).toContain(
+      '@media (hover: hover) { .RZvdfa_action.RZvdfa_action.RZvdfa_action:hover {',
     )
   })
 
