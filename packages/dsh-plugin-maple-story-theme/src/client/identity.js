@@ -18,11 +18,14 @@ export function readPositions(storage) {
   return result
 }
 
-export function assistantCss(url) {
+/** The assistant portrait beside a reply. `mirrored` flips a sprite whose
+ * artwork looks the other way, so the portrait always looks right. */
+export function assistantCss(url, mirrored = false) {
   const selector =
     '[data-chat-flow-kind="assistant-step"][data-chat-group-part="response"] > [data-slot="conversation.chat.node"] > :has([data-text-interaction-source])'
+  const mirror = url && mirrored ? 'transform:scaleX(-1);' : ''
   return `${selector}{position:relative;padding-inline-start:44px;min-height:36px;box-sizing:border-box}
- ${selector}::before{content:${url ? '""' : '"🧙"'};position:absolute;inset-inline-start:0;top:0;width:36px;height:36px;background:${url ? `url("${url}") center/contain no-repeat` : 'none'};font:26px/36px "Apple Color Emoji","Segoe UI Emoji",sans-serif;text-align:center;pointer-events:none;user-select:none}
+ ${selector}::before{content:${url ? '""' : '"🧙"'};position:absolute;inset-inline-start:0;top:0;width:36px;height:36px;background:${url ? `url("${url}") center/contain no-repeat` : 'none'};font:26px/36px "Apple Color Emoji","Segoe UI Emoji",sans-serif;text-align:center;pointer-events:none;user-select:none;${mirror}}
  @media(max-width:680px){${selector}{padding-inline-start:31px}${selector}::before{width:26px;height:28px;font-size:21px;line-height:28px}}`
 }
 
