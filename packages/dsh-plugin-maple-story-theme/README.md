@@ -152,7 +152,9 @@ Appearance control keeps showing the real preference.
   `/api/maple-story-theme/*` routes; the browser converts each image to a data
   URL on demand. Nothing is copied into the package or the repository, and the
   UI falls back to the built-in cast when the collection is absent or a chosen
-  file fails to load.
+  file fails to load. On a device without the folder, the gallery tab explains
+  how to add it, names the fallback backdrop and offers a jump to the built-in
+  cast instead of reporting a load failure.
 - **Outfits.** Star items or filter each gallery tab by recent picks. Save up to 24 named
   looks locally and undo the last shuffle or outfit switch while settings stay open.
   Copy a saved outfit as JSON and paste it to import under an unused name. Import

@@ -1401,7 +1401,15 @@ window.__ModuleLoader__.load({
         'Pick a slot, then choose a sprite. Portraits and pets are independent.',
       'settings.collectionBackdropHint':
         'Pick a map or wallpaper. It applies to the page at once; the preview shows the glass, scrim and colors.',
-      'settings.collectionMissing': 'Collection not found at ~/MapleStory_Collection.',
+      'settings.collectionMissing': 'This device has no collection yet.',
+      'settings.collectionMissingHint':
+        'The collection is optional: copy the MapleStory_Collection folder into this device’s home folder, then press Retry. Until then portraits, pets and backdrops use the built-in cast and the preset colors.',
+      'settings.collectionMissingRoot':
+        'If the folder lives elsewhere, set `collectionRoot` in the profile’s `cordis.patch.yml`.',
+      'settings.collectionErrorHint':
+        'The Host did not answer the collection request. Retry, or restart DSH and check the plugin log if it keeps failing.',
+      'settings.collectionUseCast': 'Choose a built-in character',
+      'settings.collectionBuiltInBackdrop': 'Preset backdrop',
       'settings.collectionError': 'Could not read the collection.',
       'settings.collectionRetry': 'Retry',
       'settings.collectionCurrent': 'Current',
@@ -1665,7 +1673,15 @@ window.__ModuleLoader__.load({
       'settings.collectionHint': '先选择我的形象、助手形象或宠物，再点选素材，互不影响。',
       'settings.collectionBackdropHint':
         '选择地图或壁纸，会立即应用到页面；右侧预览显示玻璃、遮罩和色调。',
-      'settings.collectionMissing': '未找到 ~/MapleStory_Collection。',
+      'settings.collectionMissing': '这台设备还没有素材库。',
+      'settings.collectionMissingHint':
+        '素材库是可选的：把 MapleStory_Collection 目录复制到这台设备的用户主目录，再点「重试」即可。在此之前头像、宠物、背景与配色使用内置角色和预设。',
+      'settings.collectionMissingRoot':
+        '素材库不在默认位置时，可在 profile 的 `cordis.patch.yml` 里设置 `collectionRoot`。',
+      'settings.collectionErrorHint':
+        'Host 端没有响应素材库请求。可以重试；若持续失败，重启 DSH 并查看插件日志。',
+      'settings.collectionUseCast': '去选内置角色',
+      'settings.collectionBuiltInBackdrop': '预设背景',
       'settings.collectionError': '无法读取素材库。',
       'settings.collectionRetry': '重试',
       'settings.collectionCurrent': '当前',
@@ -4700,6 +4716,17 @@ window.__ModuleLoader__.load({
         lineHeight: 1.6,
         color: 'var(--dsw-alias-label-secondary)',
       },
+      collectionNoteTitle: {
+        fontSize: '13px',
+        fontWeight: 600,
+        color: 'var(--dsw-alias-label-primary)',
+      },
+      collectionNotePath: {
+        fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+        fontSize: '11px',
+        color: 'var(--dsw-alias-label-tertiary)',
+        overflowWrap: 'anywhere',
+      },
       tabs: { display: 'flex', flexWrap: 'wrap', gap: '4px' },
       tab: {
         appearance: 'none',
@@ -5452,8 +5479,11 @@ window.__ModuleLoader__.load({
         },
       ]
     }
-    function CollectionCard({ t, initialTab, draft }) {
+    function CollectionCard({ t, initialTab, draft, openParty }) {
       const collection = useCollection()
+      // Nothing in the collection can resolve on this device, so the summary
+      // names the built-in fallback instead of a load failure.
+      const collectionMissing = collection.status === 'missing'
       const state = useMapleState()
       const [tab, setTab] = useDraft(draft, 'tab', initialTab ?? 'monsters')
       const library = useLibrary()
@@ -5536,15 +5566,47 @@ window.__ModuleLoader__.load({
         collection.status === 'missing' || collection.status === 'error'
           ? h(
               'div',
-              { style: styles.collectionNote },
+              {
+                style: styles.collectionNote,
+                'data-collection-state': collection.status,
+              },
               h(
-                'span',
-                null,
+                'strong',
+                { style: styles.collectionNoteTitle },
                 collection.status === 'missing'
                   ? t('settings.collectionMissing')
                   : `${t('settings.collectionError')} ${collection.error ?? ''}`,
               ),
-              h('span', { style: styles.hint }, collection.root ?? '~/MapleStory_Collection'),
+              h(
+                'span',
+                null,
+                t(
+                  collection.status === 'missing'
+                    ? 'settings.collectionMissingHint'
+                    : 'settings.collectionErrorHint',
+                ),
+              ),
+              collection.status === 'missing'
+                ? h(
+                    'span',
+                    { style: styles.collectionNotePath },
+                    collection.root ?? '~/MapleStory_Collection',
+                  )
+                : null,
+              collection.status === 'missing'
+                ? h('span', { style: styles.hint }, t('settings.collectionMissingRoot'))
+                : null,
+              openParty
+                ? h(
+                    'button',
+                    {
+                      type: 'button',
+                      style: { ...styles.reset, justifySelf: 'start' },
+                      onClick: openParty,
+                    },
+                    t('settings.collectionUseCast'),
+                  )
+                : null,
             )
           : null,
         collection.status === 'ready'
@@ -5734,12 +5796,14 @@ window.__ModuleLoader__.load({
             { style: styles.collectionStatusValue },
             state.sceneryAsset === null
               ? t('settings.collectionNoBackdrop')
-              : `${nameOf(state.sceneryAsset)} · ${assetStatusText(sceneryEntry, t)}`,
+              : collectionMissing
+                ? t('settings.collectionBuiltInBackdrop')
+                : `${nameOf(state.sceneryAsset)} · ${assetStatusText(sceneryEntry, t)}`,
           ),
           h(
             'span',
             { style: styles.collectionStatusValue },
-            `${t('settings.slot.hero')}: ${state.mascotAsset === null ? t('settings.collectionBuiltInCurrent') : nameOf(state.mascotAsset)}`,
+            `${t('settings.slot.hero')}: ${state.mascotAsset === null || collectionMissing ? t('settings.collectionBuiltInCurrent') : nameOf(state.mascotAsset)}`,
           ),
           [0, 1].map((index) =>
             h(
@@ -5748,7 +5812,7 @@ window.__ModuleLoader__.load({
               `${t(index === 0 ? 'settings.slot.m0' : 'settings.slot.m1')}: ${monsters[index] === null ? t('settings.slot.none') : nameOf(monsters[index])}`,
             ),
           ),
-          sceneryEntry?.status === 'error'
+          sceneryEntry?.status === 'error' && !collectionMissing
             ? h(
                 'button',
                 {
@@ -6486,7 +6550,9 @@ window.__ModuleLoader__.load({
           h(PalettePreview, { t }),
         ),
         h('div', { hidden: section !== 'rings' }, h(RingPicker, { t })),
-        section === 'gallery' ? h(CollectionCard, { t, draft }) : null,
+        section === 'gallery'
+          ? h(CollectionCard, { t, draft, openParty: () => changeSection('party') })
+          : null,
         section === 'outfits' ? h(Outfits, { t, state, collection, undo, setUndo, draft }) : null,
         h(
           'div',
