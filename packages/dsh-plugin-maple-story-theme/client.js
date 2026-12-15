@@ -1424,8 +1424,14 @@ window.__ModuleLoader__.load({
       'settings.facing.right': 'Right',
       'settings.facing.front': 'Front',
       'settings.facingDefault': 'Restore default',
+      'settings.facingPreview': 'Portrait preview',
+      'settings.facingRule.userFlip': 'My portrait · mirrored to look left',
+      'settings.facingRule.userKeep': 'My portrait · already looks left',
+      'settings.facingRule.assistantFlip': 'Assistant portrait · mirrored to look right',
+      'settings.facingRule.assistantKeep': 'Assistant portrait · already looks right',
+      'settings.facingRule.pet': 'Companions keep the artwork as drawn',
       'settings.facingHint':
-        'Portraits look toward the chat: the assistant portrait faces right and mine faces left, so a sprite drawn the other way is mirrored. Defaults follow the folder — monsters and bosses face left, heroes face right.',
+        'Portraits look toward the chat: the assistant portrait faces right and mine faces left, so a sprite drawn the other way is mirrored and this preview shows the result. Defaults follow the folder — monsters and bosses face left, heroes face right.',
       'settings.collectionCopyright':
         'MapleStory artwork © Nexon. Personal fan use only; not redistributed with this plugin.',
       'settings.search': 'Search the collection',
@@ -1682,8 +1688,14 @@ window.__ModuleLoader__.load({
       'settings.facing.right': '朝右',
       'settings.facing.front': '正面',
       'settings.facingDefault': '恢复默认',
+      'settings.facingPreview': '头像预览',
+      'settings.facingRule.userFlip': '我的形象 · 已翻转朝左',
+      'settings.facingRule.userKeep': '我的形象 · 保持原样（朝左）',
+      'settings.facingRule.assistantFlip': '助手形象 · 已翻转朝右',
+      'settings.facingRule.assistantKeep': '助手形象 · 保持原样（朝右）',
+      'settings.facingRule.pet': '宠物保持素材原方向',
       'settings.facingHint':
-        '头像朝对话方向看：助手形象朝右、我的形象朝左，朝向不符的素材会自动水平翻转。默认按分类：怪物和 BOSS 朝左，英雄朝右；个别素材可在上方单独改。',
+        '头像朝对话方向看：助手形象朝右、我的形象朝左，朝向不符的素材会自动水平翻转，上方预览显示翻转后的效果。默认按分类：怪物和 BOSS 朝左，英雄朝右；个别素材可在上方单独改。',
       'settings.collectionCopyright':
         '冒险岛素材版权归 Nexon 所有，仅供个人同人使用，不随本插件分发。',
       'settings.search': '搜索素材',
@@ -4133,10 +4145,12 @@ window.__ModuleLoader__.load({
       return React.useSyncExternalStore(facingStore.subscribe, facingStore.get, facingStore.get)
         .values
     }
-    /** Save or clear one sprite's facing; `null` restores the default. */
+    /** Save one sprite's facing. Choosing the folder default drops the
+     * exception instead of storing a redundant one; `null` restores it. */
     function changeFacing(path, facing) {
       const current = facingStore.get().values
-      const values = withFacing(current, path, facing)
+      const value = facing === defaultFacing(categoryOf(path)) ? null : facing
+      const values = withFacing(current, path, value)
       if (values === current) return
       facingStore.set({ values })
       writeFacing(storage, values)
@@ -4333,6 +4347,18 @@ window.__ModuleLoader__.load({
         justifyItems: 'start',
         gap: '2px',
         paddingTop: '2px',
+      },
+      inspectorPreview: {
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'baseline',
+        gap: '4px 8px',
+        fontSize: '11px',
+        color: 'var(--dsw-alias-label-tertiary)',
+      },
+      inspectorPreviewRule: {
+        color: 'var(--m-ink, var(--dsw-alias-label-primary))',
+        fontWeight: 600,
       },
       livePreview: {
         position: 'relative',
@@ -5201,14 +5227,22 @@ window.__ModuleLoader__.load({
     }
 
     /** The hovered sprite at whole-pixel scale, with its size, frame count and
-     * facing. The facing control writes the exception the portraits use. */
-    function SpriteInspector({ t, item, entry, backdrop = false }) {
+     * facing. The artwork previews the selected portrait slot, so a sprite
+     * that the slot will mirror is shown mirrored here too. */
+    function SpriteInspector({ t, item, entry, backdrop = false, role }) {
       const width = item?.width ?? 0
       const height = item?.height ?? 0
       const overrides = useFacing()
       const path = typeof item?.id === 'string' && item.id !== '' ? item.id : undefined
       const facing = facingFor(path, overrides)
       const overridden = path !== undefined && Object.hasOwn(overrides, path)
+      const mirror = role !== undefined && portraitFlip(role, facing)
+      const rule =
+        role === 'assistant'
+          ? t(mirror ? 'settings.facingRule.assistantFlip' : 'settings.facingRule.assistantKeep')
+          : role === 'user'
+            ? t(mirror ? 'settings.facingRule.userFlip' : 'settings.facingRule.userKeep')
+            : t('settings.facingRule.pet')
       const scale =
         width > 0 && height > 0
           ? Math.max(1, Math.min(6, Math.floor(196 / Math.max(width, height))))
@@ -5225,6 +5259,7 @@ window.__ModuleLoader__.load({
                 alt: item.name,
                 draggable: false,
                 'data-maple-sprite': '',
+                'data-maple-flip': mirror ? '' : undefined,
                 style: {
                   display: 'block',
                   width: width > 0 ? width * scale : undefined,
@@ -5233,6 +5268,7 @@ window.__ModuleLoader__.load({
                   maxHeight: '196px',
                   objectFit: 'contain',
                   imageRendering: 'pixelated',
+                  ...(mirror ? { transform: 'scaleX(-1)' } : {}),
                 },
               })
             : h('span', { style: styles.hint }, t('settings.collectionStatusLoading')),
@@ -5245,6 +5281,21 @@ window.__ModuleLoader__.load({
           item?.bytes ? `${Math.max(1, Math.round(item.bytes / 1024))} KB` : null,
           item?.animated ? `${item.frames} ${t('settings.frameCount')}` : null,
         ),
+        backdrop || path === undefined
+          ? null
+          : h(
+              'div',
+              { style: styles.inspectorPreview },
+              h('span', null, t('settings.facingPreview')),
+              h(
+                'span',
+                {
+                  style: styles.inspectorPreviewRule,
+                  'data-maple-flip-rule': mirror ? 'flip' : 'keep',
+                },
+                rule,
+              ),
+            ),
         backdrop || path === undefined
           ? null
           : h(
@@ -5668,6 +5719,8 @@ window.__ModuleLoader__.load({
                         item: inspected,
                         entry: inspectedEntry,
                         backdrop,
+                        role:
+                          slot === 'hero' ? 'user' : slot === 'assistant' ? 'assistant' : undefined,
                       }),
               ),
             )

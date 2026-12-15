@@ -142,8 +142,11 @@ Appearance control keeps showing the real preference.
   sprite be set to left, right or front. The two portrait slots use it to look
   toward the conversation — the assistant portrait faces right and my own
   portrait faces left — so a sprite drawn the other way is mirrored, while a
-  front-facing drawing is never flipped. The party preview shows the same
-  orientation the chat will. The Maps and Wallpapers tabs show a
+  front-facing drawing is never flipped. The inspector previews the selected
+  portrait slot: the artwork is shown mirrored or kept exactly as the chat will
+  draw it, with the result named underneath, and choosing the folder default
+  clears an exception instead of storing a duplicate. The party preview shows
+  the same orientation the chat will. The Maps and Wallpapers tabs show a
   miniature sidebar + chat + composer over the chosen picture with the same four
   sliders. The Host reads the images through two authenticated
   `/api/maple-story-theme/*` routes; the browser converts each image to a data

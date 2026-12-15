@@ -262,6 +262,7 @@ interface ClientInternals {
     item: CollectionItem | null
     entry: AssetEntry | undefined
     backdrop?: boolean
+    role?: 'user' | 'assistant' | undefined
   }>
   LivePreview: React.ComponentType<{ t: (key: string) => string; entry: AssetEntry | undefined }>
   MoodSensor: React.ComponentType<{ session?: { running?: boolean }; useProjection?: unknown }>
@@ -2602,6 +2603,64 @@ describe('sprite facing', () => {
       }),
     )
     expect(backdrop).not.toContain('settings.facing')
+  })
+
+  it('previews the portrait result for the selected slot', () => {
+    instance.apply(createContext().ctx)
+    const t = (key: string) => key
+    const entry = { status: 'ready', url: PIXEL }
+    const item = (id: string): CollectionItem =>
+      ({ id, name: id, width: 40, height: 40, bytes: 2048, frames: 1, animated: false }) as never
+    const hero = item('heroes/sprites/Adele_3001950.gif')
+    const monster = item('sprites/monsters/100002_red_snail.gif')
+    const render = (sprite: CollectionItem, role?: 'user' | 'assistant') =>
+      renderToStaticMarkup(
+        React.createElement(internals.SpriteInspector, { t, item: sprite, entry, role }),
+      )
+
+    // My portrait looks left: a right-facing hero is mirrored, a left-facing
+    // monster stays as drawn.
+    const mirrored = render(hero, 'user')
+    expect(mirrored).toContain('settings.facingRule.userFlip')
+    expect(mirrored).toContain('data-maple-flip-rule="flip"')
+    expect(mirrored).toContain('transform:scaleX(-1)')
+    const kept = render(monster, 'user')
+    expect(kept).toContain('settings.facingRule.userKeep')
+    expect(kept).toContain('data-maple-flip-rule="keep"')
+    expect(kept).not.toContain('transform:scaleX(-1)')
+    // The assistant portrait looks right.
+    expect(render(monster, 'assistant')).toContain('settings.facingRule.assistantFlip')
+    expect(render(hero, 'assistant')).toContain('settings.facingRule.assistantKeep')
+    // Companions keep the artwork as drawn.
+    const companion = render(hero)
+    expect(companion).toContain('settings.facingRule.pet')
+    expect(companion).toContain('data-maple-flip-rule="keep"')
+  })
+
+  it('drops an exception that only repeats the folder default', () => {
+    instance.apply(createContext().ctx)
+    const t = (key: string) => key
+    const monster = {
+      id: 'sprites/monsters/100002_red_snail.gif',
+      name: 'Red Snail',
+      width: 35,
+      height: 34,
+      bytes: 2048,
+      frames: 1,
+      animated: false,
+    } as CollectionItem
+    const inspector = () =>
+      renderToStaticMarkup(
+        React.createElement(internals.SpriteInspector, { t, item: monster, entry: undefined }),
+      )
+    // The folder already says left, so choosing it stores nothing.
+    internals.changeFacing(monster.id, 'left')
+    expect(inspector()).not.toContain('settings.facingDefault')
+    internals.changeFacing(monster.id, 'right')
+    expect(inspector()).toContain('settings.facingDefault')
+    // Choosing the default again clears the exception.
+    internals.changeFacing(monster.id, 'left')
+    expect(inspector()).not.toContain('settings.facingDefault')
   })
 })
 
